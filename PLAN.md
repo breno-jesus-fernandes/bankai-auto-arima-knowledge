@@ -1,7 +1,7 @@
 # Plano Mestre Vivo — Ecossistema `bankai-auto-arima` (Biblioteca, Benchmark e Artigos)
 
 > **Status Global:** `Em Execução` · **Última atualização:** `19/12/2026`  
-> **Próxima Etapa Ativa:** **[Etapa 1 — Correções Algorítmicas, Determinismo e API de Ordem Fixa no Rust](#etapa-1--correções-algorítmicas-determinismo-e-api-de-ordem-fixa-no-rust)**  
+> **Próxima Etapa Ativa:** **[Etapa 2 — Motor R Canônico, Memória Física (`PSS`) e Métricas Estatísticas Blindadas](#etapa-2--motor-r-canônico-memória-física-pss-e-métricas-estatísticas-blindadas)**  
 > **Repositórios Coordenados:**
 > - **Conhecimento (Bússola):** [`breno-jesus-fernandes/bankai-auto-arima-knowledge`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-knowledge) *(privado)*
 > - **Biblioteca:** [`breno-jesus-fernandes/bankai-auto-arima`](https://github.com/breno-jesus-fernandes/bankai-auto-arima)
@@ -32,8 +32,8 @@
 | Etapa | Foco Principal | Repositório Alvo | Status |
 | :--- | :--- | :--- | :---: |
 | **[Etapa 0](#etapa-0--auditoria-red-team-e-benchmark-justo-nas-séries-leves)** | Auditoria Red-Team e benchmark justo inicial nas 8 bases leves (4.469 séries) | `bankai-auto-arima` + `knowledge` | `CONCLUÍDA` |
-| **[Etapa 1](#etapa-1--correções-algorítmicas-determinismo-e-api-de-ordem-fixa-no-rust)** | Alinhamento canônico com o R, determinismo intra-série e API de ordem fixa no Rust | `bankai-auto-arima` | `PRÓXIMA` |
-| **[Etapa 2](#etapa-2--motor-r-canônico-memória-física-pss-e-métricas-estatísticas-blindadas)** | Worker R `forecast::auto.arima`, medição física `PSS`/cgroup e testes `TOST`/`MCB`/`MSIS`/`MCS` | `bankai-auto-arima-benchmark` | `PENDENTE` |
+| **[Etapa 1](#etapa-1--correções-algorítmicas-determinismo-e-api-de-ordem-fixa-no-rust)** | Alinhamento canônico com o R, determinismo intra-série e API de ordem fixa no Rust | `bankai-auto-arima` | `CONCLUÍDA` |
+| **[Etapa 2](#etapa-2--motor-r-canônico-memória-física-pss-e-métricas-estatísticas-blindadas)** | Worker R `forecast::auto.arima`, medição física `PSS`/cgroup e testes `TOST`/`MCB`/`MSIS`/`MCS` | `bankai-auto-arima-benchmark` | `PRÓXIMA` |
 | **[Etapa 3](#etapa-3--ablação-fatorial-paridade-contra-o-r-e-pré-registro-científico)** | Ablação fatorial, paridade de ordem fixa contra o R, definição da tese final e pré-registro | `bankai-auto-arima-benchmark` + `knowledge` | `PENDENTE` |
 | **[Etapa 4](#etapa-4--piloto-e-execução-do-estudo-de-caso-com-orçamento-igual)** | Piloto decisório (Origem Móvel + MCS vs Hierarquia M5 42.840 nós) e estudo de caso | `bankai-auto-arima-benchmark` | `PENDENTE` |
 | **[Etapa 5](#etapa-5--congelamento-da-release-estável-governança-mit-e-suíte-diferencial)** | Release estável única, proveniência clean-room MIT, suíte diferencial pública e auditoria Git | `bankai-auto-arima` | `PENDENTE` |
@@ -67,19 +67,19 @@ Eliminar a assimetria metodológica do benchmark local (`approximation` incompat
 ---
 
 ## Etapa 1 — Correções Algorítmicas, Determinismo e API de Ordem Fixa no Rust
-**Status:** `PRÓXIMA` · **Repositório:** `bankai-auto-arima`
+**Status:** `CONCLUÍDA` (19/12/2026) · **Repositório:** `bankai-auto-arima`
 
 ### 1. Atividade a ser cumprida
 Resolver as 4 dívidas ocultas identificadas na auditoria do código Rust/PyO3 (`src/fast_arima.rs` e `src/lib.rs`) — que não constavam na proposta original — para que o algoritmo padrão do `bankai-auto-arima` seja 100% fiel à regra canônica de Hyndman & Khandakar (2008), invariante entre chamadas de série única e painel, e capaz de estimar modelos ARIMA de **ordem fixa** com inspeção completa de parâmetros e verossimilhança.
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **TDD 1.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #07]` Alinhar heurística `approximation=None` ao R canônico:** *Antes, o código usava `n > 150 || (m >= 12 && n >= 60)` e nem o Esqueleto nem o Plano inicial previam corrigir esse limiar.* Alterar `src/fast_arima.rs:880` para **`n > 150 || m > 12`** (idêntico ao `forecast::auto.arima`), eliminando a perda desnecessária de `~0,013` MASE em séries mensais curtas (60–150 pontos), e atualizar docstring/README.
-- [ ] **TDD 1.2 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #08]` Garantir invariância *first-improvement* entre série única e painel:** *Antes, `AutoARIMA.fit(n_jobs=-1)` escolhia o melhor vizinho do lote paralelo enquanto `StatsForecast.fit(n_jobs=-1)` escolhia o primeiro vizinho que melhorava.* Ajustar `src/fast_arima.rs:1075–1109` para selecionar sempre o **primeiro vizinho na ordem canônica** que melhore `cur_score`, garantindo resultado bit-a-bit idêntico entre as duas APIs.
-- [ ] **TDD 1.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #09]` Expor estimador público de ordem fixa (`ARIMA` / `fit_arima_fixed`), ramo `ML` puro e metadados completos:** *A proposta original pedia paridade de ordem fixa sem notar que o código Rust sempre pré-otimizava 35 passos de CSS (`CSS-ML`) e não expunha vetores de coeficientes nem contagem de candidatos.*
+- [x] **TDD 1.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #07]` Alinhar heurística `approximation=None` ao R canônico:** *Antes, o código usava `n > 150 || (m >= 12 && n >= 60)` e nem o Esqueleto nem o Plano inicial previam corrigir esse limiar.* Alterar `src/fast_arima.rs:880` para **`n > 150 || m > 12`** (idêntico ao `forecast::auto.arima`), eliminando a perda desnecessária de `~0,013` MASE em séries mensais curtas (60–150 pontos), e atualizar docstring/README.
+- [x] **TDD 1.2 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #08]` Garantir invariância *first-improvement* entre série única e painel:** *Antes, `AutoARIMA.fit(n_jobs=-1)` escolhia o melhor vizinho do lote paralelo enquanto `StatsForecast.fit(n_jobs=-1)` escolhia o primeiro vizinho que melhorava.* Ajustar `src/fast_arima.rs:1075–1109` para selecionar sempre o **primeiro vizinho na ordem canônica** que melhore `cur_score`, garantindo resultado bit-a-bit idêntico entre as duas APIs.
+- [x] **TDD 1.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #09]` Expor estimador público de ordem fixa (`ARIMA` / `fit_arima_fixed`), ramo `ML` puro e metadados completos:** *A proposta original pedia paridade de ordem fixa sem notar que o código Rust sempre pré-otimizava 35 passos de CSS (`CSS-ML`) e não expunha vetores de coeficientes nem contagem de candidatos.*
   - Adicionar em Rust e Python ajuste com ordem fixada `order=(p, d, q)` e `seasonal_order=(P, D, Q, m)`, controle explícito `include_mean` / `include_drift` e `method ∈ {"CSS-ML", "ML", "CSS"}` (incluindo o ramo **`ML` puro partindo de `x0 = 0`** sem warm-start CSS).
-  - Expor em `FittedAutoArima` (e em método tabular de `FittedPanel`) os vetores `ar`, `ma`, `sar`, `sma`, `constant`, `has_constant`, `llf`, `sigma2`, `aic`, `aicc`, `bic` e `n_models_evaluated`.
-- [ ] **TDD 1.4 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #10]` Auditar condição inicial de `drift` (vs `xreg = 1:n` do R) e intervalos analíticos (`80%` e `95%`):** *A proposta original assumia equivalência automática do `drift` sem testar a covariância inicial $P_0$ de Gardner (1980).* Escrever testes comparando log-verossimilhança, previsão pontual e limites `lo-80/hi-80/lo-95/hi-95` em modelos `(1,1,1)+drift`, `(0,1,1)(0,1,1)[12]+drift` e `Box-Cox` (`blambda`, `biasadj`) contra valores tabulados do R `forecast::Arima` / `forecast::forecast`.
-- [ ] **1.5 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva:** gravar em [`SESSION_LOG.md`](SESSION_LOG.md) os dados reais desta etapa (duração, testes diferenciais criados e bugs/divergências capturados).
+  - Expor em `FittedAutoArima` (e em método tabular `summary()` de `FittedPanel`) os vetores `ar`, `ma`, `sar`, `sma`, `constant`, `has_constant`, `llf`, `sigma2`, `aic`, `aicc`, `bic` e `n_models_evaluated`.
+- [x] **TDD 1.4 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #10]` Auditar condição inicial de `drift` (vs `xreg = 1:n` do R) e intervalos analíticos (`80%` e `95%`):** *A proposta original assumia equivalência automática do `drift` sem testar a covariância inicial $P_0$ de Gardner (1980).* Escrever testes comparando log-verossimilhança, previsão pontual e limites `lo-80/hi-80/lo-95/hi-95` em modelos `(1,1,1)+drift`, `(0,1,1)(0,1,1)[12]`, `(1,0,0)(0,1,1)[12]+drift` e `Box-Cox` (`blambda`, `biasadj`) contra valores tabulados do R `forecast::Arima` / `forecast::forecast` (R 4.6.1, `forecast 9.1.0`).
+- [x] **1.5 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva:** gravar em [`SESSION_LOG.md`](SESSION_LOG.md) os dados reais desta etapa (duração, testes diferenciais criados e bugs/divergências capturados).
 
 ### 3. Quais itens do Esqueleto ela cumpre
 - **Seção 3 (Desenho do software):** elimina divergências acidentais não justificadas e instrumenta o contador de modelos para a Tabela de Divergências vs R e `statsforecast`.
@@ -87,15 +87,14 @@ Resolver as 4 dívidas ocultas identificadas na auditoria do código Rust/PyO3 (
 - **Seção 9 & Crítica #9 dos revisores (*"Código escrito por LLM: como sabem que está certo?"*):** entrega inspeção transparente de todos os parâmetros estimados, invariância determinística entre APIs e início do log prospectivo auditável.
 
 ### 4. Evidência de que foi cumprida com sucesso
-- Novos testes unitários e de paridade em `tests/` e `src/` passando com `cargo test --locked`, `uv run --no-sync pytest -q --cov=bankai_auto_arima` (cobertura Python $\ge 95\%$) e `cargo deny`.
-- Teste automatizado provando `0.0` de diferença máxima entre `AutoARIMA().fit(y, n_jobs=-1)` e `StatsForecast(n_jobs=-1).fit(df)` em painel de 50 séries sazonais.
-- Teste automatizado de ordem fixa (`CSS-ML` e `ML` puro) reproduzindo log-verossimilhança (`|Δ llf| < 1e-2`) e intervalos de 80%/95% contra valores tabulados do R `forecast::Arima`.
-- Commit enviado à `main` do `bankai-auto-arima` e entrada correspondente adicionada em [`SESSION_LOG.md`](SESSION_LOG.md).
+- Commit [`9377034`](https://github.com/breno-jesus-fernandes/bankai-auto-arima/commit/9377034) na `main` do `bankai-auto-arima`: `cargo test --locked` (32 passed), `pytest --cov=bankai_auto_arima` (33 passed, **99% de cobertura Python**), `cargo deny` limpo e `benchmarks/ci_gate.py` aprovado (`4.42x` speedup em 20 séries mensais).
+- `tests/test_etapa1_parity_and_fixed_arima.py` comprovou: `0.0` de diferença máxima em médias e intervalos (80%/95%) entre `AutoARIMA().fit(y, n_jobs=-1)` e `StatsForecast(n_jobs=-1).fit(df)` em painel de 50 séries sazonais; paridade contra R `forecast::Arima` (`forecast 9.1.0`) com `|Δ llf| < 5.2e-5` em `WWWusage (1,1,1)+drift` (`CSS-ML` e `ML`), `AirPassengers (0,1,1)(0,1,1)[12]` e `(1,0,0)(0,1,1)[12]+drift`, e `|Δ llf| = 3.0e-3` em Box-Cox (`lambda=0`, `biasadj=False/True`).
+- Entrada correspondente registrada em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ---
 
 ## Etapa 2 — Motor R Canônico, Memória Física (`PSS`) e Métricas Estatísticas Blindadas
-**Status:** `PENDENTE` · **Repositório:** `bankai-auto-arima-benchmark`
+**Status:** `PRÓXIMA` · **Repositório:** `bankai-auto-arima-benchmark`
 
 ### 1. Atividade a ser cumprida
 Atualizar a infraestrutura do repositório `bankai-auto-arima-benchmark` substituindo as medições e testes vulneráveis da proposta original por alternativas blindadas contra pareceristas de sistemas e de econometria: paralelismo correto no R `forecast::auto.arima`, medição física real de memória no Linux (`PSS` / `cgroup`) e inferência formal em painel (`MASE`, `MSIS`, `TOST` robusto, `MCB` e `MCS` cross-sectional).
