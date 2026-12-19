@@ -13,15 +13,21 @@
 ## Como Usar e Evoluir Este Documento (Regras de Governança Viva)
 
 1. **Fonte única de direção:** toda sessão de trabalho começa lendo a **Próxima Etapa Ativa** deste `PLAN.md` e avança apenas pelos itens pendentes (`- [ ]`), respeitando a ordem dos portões técnicos.
-2. **Critério estrito de conclusão:** nenhum item ou etapa pode ser marcado como `[x]` sem registrar o link, hash de commit, tabela ou artefato exigido na seção **4. Evidência de que foi cumprida com sucesso**.
-3. **Adaptação dinâmica a novas descobertas:** este plano **não é estático**. Sempre que um resultado empírico (ex.: paridade contra o R, resultado da ablação ou piloto do estudo de caso) alterar uma premissa, devemos:
-   - Reorganizar imediatamente as etapas seguintes neste `PLAN.md`;
-   - Registrar a mudança, a data e o motivo na tabela **[Registro Vivo de Mudanças de Premissas](#registro-vivo-de-mudanças-de-premissas)** ao final do arquivo.
-4. **Escopo protegido (cortes da Análise Crítica):** ficam **fora do Paper 1** (adiados para pós-submissão) o painel brasileiro IPCA/SGS, o histórico contínuo de benchmark em páginas públicas, a submissão JOSS (horizonte 2027) e o Paper 2 sobre porte replicado por LLM.
+2. **Identificação explícita de melhorias sobre a proposta original:** todo item ou diretriz que corrige, substitui ou aprimora o que constava originalmente em `Esqueleto paper bankai-auto-arima.pdf` ou na 1ª versão de `Plano Estrategico Bankai AutoARIMA.pdf` está marcado explicitamente com a etiqueta **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #XX]`** (rastreável ao documento `docs/Catalogo de Furos e Substituicoes Bankai AutoARIMA.pdf` e à matriz de verificação no final deste arquivo).
+3. **Critério estrito de conclusão:** nenhum item ou etapa pode ser marcado como `[x]` sem registrar o link, hash de commit, tabela ou artefato exigido na seção **4. Evidência de que foi cumprida com sucesso**.
+4. **Log prospectivo obrigatório da Seção 9 (`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]`):** *Na proposta original, pedia-se reconstruir horas e sessões passadas de memória e não havia instrumento ativo para as próximas etapas.* Agora, ao encerrar **qualquer sessão de trabalho das Etapas 1 a 7**, é obrigatório adicionar uma linha em [`SESSION_LOG.md`](SESSION_LOG.md) registrando data, etapa, duração real, testes diferenciais criados e eventuais bugs capturados pelo oráculo.
+5. **Escopo protegido contra dispersão (`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #16]`):** *Na proposta original, acumulavam-se 11 ideias extras e periódicos incompatíveis com o timing atual.* Ficam **fora do Paper 1** (substituídos por adiamento explícito com destino próprio):
+   - **Painel brasileiro (IPCA / SGS)** → adiado para nota técnica aplicada pós-preprint;
+   - **Submissão ao JOSS** (inelegível hoje por exigir >6 meses de histórico público ativo e uso externo) → agendada para **2027**;
+   - **SoftwareX** (APC de USD 760–970 e menor impacto na área) → substituído pelos planos B gratuitos/abertos **JSS** (longo) e **JMLR MLOSS** (4 páginas);
+   - **Série histórica pública de benchmark a cada commit** → mantido apenas `benchmarks/ci_gate.py` como trava automática de regressão no CI;
+   - **Experimento replicado 3–5× de porte por LLM** → isolado integralmente como **Paper 2 independente**, iniciado somente após a submissão do Paper 1.
+6. **Adaptação dinâmica a novas descobertas:** este plano **não é estático**. Sempre que um resultado empírico alterar uma premissa, reorganizamos imediatamente as etapas seguintes e registramos a mudança em **[Registro Vivo de Mudanças de Premissas](#registro-vivo-de-mudanças-de-premissas)**.
 
 ---
 
 ## Visão Rápida das Etapas
+*(Sequência reordenada — **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #14]`**: paridade com o R, ablação e estudo de caso vêm **antes** do congelamento da release estável e da documentação hospedada.)*
 
 | Etapa | Foco Principal | Repositório Alvo | Status |
 | :--- | :--- | :--- | :---: |
@@ -46,17 +52,17 @@ Eliminar a assimetria metodológica do benchmark local (`approximation` incompat
 ### 2. Quais itens precisam ser feitos para alcançar
 - [x] Parear explicitamente `approximation=False` (modo `EXACT`) e `approximation=True` (modo `APPROX`) nos dois motores em `benchmarks/bench_foresight_vs_statsforecast.py` e `benchmarks/ci_gate.py`, com teste TDD em `tests/test_fair_benchmark.py`.
 - [x] Implementar aquecimento simétrico dos dois motores antes do cronômetro e reportar `MASE`, `sMAPE`, `WAPE`, `Bias%`, `VN1 Score` e vitórias/derrotas/empates série a série.
-- [x] Rodar as 8 bases leves completas (4.469 séries no Apple M1 8 cores) nos modos `EXACT` e `APPROX` e inspecionar as séries mais divergentes.
-- [x] Realizar auditoria *red-team* completa do Esqueleto e do Plano Estratégico, gerando PDF revisado e inicializando o repositório privado `bankai-auto-arima-knowledge`.
+- [x] **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #02]`** Diagnosticar em 4.469 séries as causas reais das divergências de acurácia *(substituindo a premissa defensiva original de que o `bankai` perderia em 10/13 bases pela descoberta de 3 bugs de tradução no porte manual `statsforecast/arima.py`)*.
+- [x] Realizar auditoria *red-team* completa do Esqueleto e do Plano Estratégico, gerando os PDFs de crítica e catálogo de 17 substituições no repositório privado `bankai-auto-arima-knowledge`.
 
 ### 3. Quais itens do Esqueleto ela cumpre
-- **Seção 6 (Equivalência de acurácia — diagnóstico preliminar):** explicou a origem do antigo sinal desfavorável em bases mensais (vinha da mistura `CSS` vs `MLE exato`) e descobriu 3 bugs de tradução no porte manual `statsforecast/arima.py` (`ndiffs` cortando `diff[1:]` na linha 1348, `maInvert` com condição invertida na linha 276 e `nsdiffs` bloqueando `len <= 2*m` na linha 1466).
+- **Seção 6 (Equivalência de acurácia — diagnóstico preliminar):** explicou a origem do antigo sinal desfavorável em bases mensais (vinha da mistura `CSS` vs `MLE exato`) e identificou os 3 bugs de `statsforecast/arima.py` (`ndiffs` cortando `diff[1:]` na linha 1348, `maInvert` com condição invertida na linha 276 e `nsdiffs` bloqueando `len <= 2*m` na linha 1466).
 - **Seção 7 (Ablação — prévia em ARM 8 cores) & Crítica #1 dos revisores (*"A baseline é injusta"*):** separou pela primeira vez o speedup puro de MLE exato do ganho adicional da triagem CSS.
 
 ### 4. Evidência de que foi cumprida com sucesso
 - Commit [`a5b7961`](https://github.com/breno-jesus-fernandes/bankai-auto-arima/commit/a5b7961) na `main` do `bankai-auto-arima` com 31 testes Rust + 29 testes Python (99% de cobertura) + `cargo deny` aprovados.
 - Tabelas completas de 4.469 séries documentadas em [`benchmarks/RESULTS.md`](https://github.com/breno-jesus-fernandes/bankai-auto-arima/blob/main/benchmarks/RESULTS.md) (`bankai` vencendo em `MASE` em 6/8 bases no modo `EXACT` e 6/8 + 1 empate no modo `APPROX`).
-- Repositório privado [`bankai-auto-arima-knowledge`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-knowledge) criado com `docs/Analise Critica Esqueleto e Plano Bankai AutoARIMA.pdf` (commit `d2d9cce`).
+- Repositório privado [`bankai-auto-arima-knowledge`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-knowledge) criado com os PDFs de Análise Crítica e Catálogo de 17 Substituições (commits `d2d9cce`, `e517da0`, `ed284b5`).
 
 ---
 
@@ -64,26 +70,27 @@ Eliminar a assimetria metodológica do benchmark local (`approximation` incompat
 **Status:** `PRÓXIMA` · **Repositório:** `bankai-auto-arima`
 
 ### 1. Atividade a ser cumprida
-Resolver as 4 dívidas ocultas identificadas na auditoria do código Rust/PyO3 (`src/fast_arima.rs` e `src/lib.rs`) para que o algoritmo padrão do `bankai-auto-arima` seja 100% fiel à regra canônica de Hyndman & Khandakar (2008), invariante entre chamadas de série única e painel, e capaz de estimar modelos ARIMA de **ordem fixa** com inspeção completa de parâmetros e verossimilhança.
+Resolver as 4 dívidas ocultas identificadas na auditoria do código Rust/PyO3 (`src/fast_arima.rs` e `src/lib.rs`) — que não constavam na proposta original — para que o algoritmo padrão do `bankai-auto-arima` seja 100% fiel à regra canônica de Hyndman & Khandakar (2008), invariante entre chamadas de série única e painel, e capaz de estimar modelos ARIMA de **ordem fixa** com inspeção completa de parâmetros e verossimilhança.
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **TDD 1.1 — Alinhar heurística `approximation=None` ao R canônico:** alterar `src/fast_arima.rs:880` de `n > 150 || (m >= 12 && n >= 60)` para `n > 150 || m > 12` (igual ao `forecast::auto.arima`), atualizando docstring/README onde essa regra é descrita.
-- [ ] **TDD 1.2 — Garantir invariância *first-improvement* entre série única e painel:** ajustar o ramo `parallel_candidates` em `src/fast_arima.rs:1075–1109` (ou o default de `AutoARIMA.fit`) para que, mesmo avaliando lotes em paralelo, a transição stepwise escolha o **primeiro vizinho na ordem canônica** que melhore `cur_score`, garantindo resultado bit-a-bit idêntico entre `AutoARIMA().fit(y, n_jobs=-1)` e `StatsForecast(n_jobs=-1).fit(df)`.
-- [ ] **TDD 1.3 — Expor estimador público de ordem fixa (`ARIMA` / `fit_arima_fixed`) e metadados do ajuste:**
-  - Adicionar em Rust e Python ajuste com ordem fixada `order=(p, d, q)` e `seasonal_order=(P, D, Q, m)`, controle explícito `include_mean` / `include_drift` e `method ∈ {"CSS-ML", "ML", "CSS"}` (incluindo o ramo `ML` puro partindo de `x0 = 0` sem pré-otimização CSS).
-  - Expor em `FittedAutoArima` (e em método tabular de `FittedPanel`) os vetores `ar`, `ma`, `sar`, `sma`, `constant`, `has_constant`, `llf`, `sigma2`, `aic`, `aicc`, `bic` e `n_models_evaluated` (contador real de candidatos avaliados na busca).
-- [ ] **TDD 1.4 — Auditar parametrização de `drift` e intervalos analíticos (`80%` e `95%`):** escrever testes comparando log-verossimilhança, previsão pontual e limites `lo-80/hi-80/lo-95/hi-95` em modelos `(1,1,1)+drift`, `(0,1,1)(0,1,1)[12]+drift` e `Box-Cox` (`blambda`, `biasadj`) contra valores de referência do R `forecast::Arima` / `forecast::forecast`.
+- [ ] **TDD 1.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #07]` Alinhar heurística `approximation=None` ao R canônico:** *Antes, o código usava `n > 150 || (m >= 12 && n >= 60)` e nem o Esqueleto nem o Plano inicial previam corrigir esse limiar.* Alterar `src/fast_arima.rs:880` para **`n > 150 || m > 12`** (idêntico ao `forecast::auto.arima`), eliminando a perda desnecessária de `~0,013` MASE em séries mensais curtas (60–150 pontos), e atualizar docstring/README.
+- [ ] **TDD 1.2 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #08]` Garantir invariância *first-improvement* entre série única e painel:** *Antes, `AutoARIMA.fit(n_jobs=-1)` escolhia o melhor vizinho do lote paralelo enquanto `StatsForecast.fit(n_jobs=-1)` escolhia o primeiro vizinho que melhorava.* Ajustar `src/fast_arima.rs:1075–1109` para selecionar sempre o **primeiro vizinho na ordem canônica** que melhore `cur_score`, garantindo resultado bit-a-bit idêntico entre as duas APIs.
+- [ ] **TDD 1.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #09]` Expor estimador público de ordem fixa (`ARIMA` / `fit_arima_fixed`), ramo `ML` puro e metadados completos:** *A proposta original pedia paridade de ordem fixa sem notar que o código Rust sempre pré-otimizava 35 passos de CSS (`CSS-ML`) e não expunha vetores de coeficientes nem contagem de candidatos.*
+  - Adicionar em Rust e Python ajuste com ordem fixada `order=(p, d, q)` e `seasonal_order=(P, D, Q, m)`, controle explícito `include_mean` / `include_drift` e `method ∈ {"CSS-ML", "ML", "CSS"}` (incluindo o ramo **`ML` puro partindo de `x0 = 0`** sem warm-start CSS).
+  - Expor em `FittedAutoArima` (e em método tabular de `FittedPanel`) os vetores `ar`, `ma`, `sar`, `sma`, `constant`, `has_constant`, `llf`, `sigma2`, `aic`, `aicc`, `bic` e `n_models_evaluated`.
+- [ ] **TDD 1.4 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #10]` Auditar condição inicial de `drift` (vs `xreg = 1:n` do R) e intervalos analíticos (`80%` e `95%`):** *A proposta original assumia equivalência automática do `drift` sem testar a covariância inicial $P_0$ de Gardner (1980).* Escrever testes comparando log-verossimilhança, previsão pontual e limites `lo-80/hi-80/lo-95/hi-95` em modelos `(1,1,1)+drift`, `(0,1,1)(0,1,1)[12]+drift` e `Box-Cox` (`blambda`, `biasadj`) contra valores tabulados do R `forecast::Arima` / `forecast::forecast`.
+- [ ] **1.5 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva:** gravar em [`SESSION_LOG.md`](SESSION_LOG.md) os dados reais desta etapa (duração, testes diferenciais criados e bugs/divergências capturados).
 
 ### 3. Quais itens do Esqueleto ela cumpre
 - **Seção 3 (Desenho do software):** elimina divergências acidentais não justificadas e instrumenta o contador de modelos para a Tabela de Divergências vs R e `statsforecast`.
 - **Seção 6 & Tabela 2 (*"Estimador correto"* e *"Intervalos calibrados"*):** viabiliza o teste formal de paridade do estimador com ordens fixadas (`|Δ log L|` e `|Δ previsão|`) e valida a matemática dos intervalos de 80% e 95%.
-- **Crítica #9 dos revisores (*"Código escrito por LLM: como sabem que está certo?"*):** entrega inspeção transparente de todos os parâmetros estimados e invariância determinística entre APIs.
+- **Seção 9 & Crítica #9 dos revisores (*"Código escrito por LLM: como sabem que está certo?"*):** entrega inspeção transparente de todos os parâmetros estimados, invariância determinística entre APIs e início do log prospectivo auditável.
 
 ### 4. Evidência de que foi cumprida com sucesso
 - Novos testes unitários e de paridade em `tests/` e `src/` passando com `cargo test --locked`, `uv run --no-sync pytest -q --cov=bankai_auto_arima` (cobertura Python $\ge 95\%$) e `cargo deny`.
 - Teste automatizado provando `0.0` de diferença máxima entre `AutoARIMA().fit(y, n_jobs=-1)` e `StatsForecast(n_jobs=-1).fit(df)` em painel de 50 séries sazonais.
-- Teste automatizado de ordem fixa reproduzindo log-verossimilhança (`|Δ llf| < 1e-2`) e intervalos de 80%/95% contra valores tabulados do R `forecast::Arima`.
-- Commit enviado à `main` do `bankai-auto-arima` registrado neste plano.
+- Teste automatizado de ordem fixa (`CSS-ML` e `ML` puro) reproduzindo log-verossimilhança (`|Δ llf| < 1e-2`) e intervalos de 80%/95% contra valores tabulados do R `forecast::Arima`.
+- Commit enviado à `main` do `bankai-auto-arima` e entrada correspondente adicionada em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ---
 
@@ -91,32 +98,34 @@ Resolver as 4 dívidas ocultas identificadas na auditoria do código Rust/PyO3 (
 **Status:** `PENDENTE` · **Repositório:** `bankai-auto-arima-benchmark`
 
 ### 1. Atividade a ser cumprida
-Atualizar a infraestrutura do repositório `bankai-auto-arima-benchmark` para corrigir todas as vulnerabilidades metodológicas apontadas na crítica: inclusão justa do R `forecast::auto.arima`, pareamento explícito de `approximation` + warmup nos 3 motores, medição física real de memória no Linux (`PSS` / `cgroup`) e implementação rigorosa das métricas e testes estatísticos (`MASE`, `MSIS`, `TOST` robusto, `MCB` e `MCS`).
+Atualizar a infraestrutura do repositório `bankai-auto-arima-benchmark` substituindo as medições e testes vulneráveis da proposta original por alternativas blindadas contra pareceristas de sistemas e de econometria: paralelismo correto no R `forecast::auto.arima`, medição física real de memória no Linux (`PSS` / `cgroup`) e inferência formal em painel (`MASE`, `MSIS`, `TOST` robusto, `MCB` e `MCS` cross-sectional).
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **2.1 — Integrar worker R canônico (`forecast::auto.arima`):**
+- [ ] **2.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #12]` Integrar worker R canônico preservando `stepwise = TRUE` e separando I/O:** *A proposta original pedia apenas "incluir o R", sem alertar que `auto.arima(..., parallel=TRUE)` desliga `stepwise` nem separar o custo de `DataFrame`.*
   - Instalar R + pacote `forecast` no `Dockerfile` (`linux/amd64` e `linux/arm64`).
-  - Implementar worker R mantendo **`stepwise = TRUE`** (nunca usar `auto.arima(..., parallel=TRUE)`, que desliga `stepwise`!) e paralelizando **no nível das séries** via `parallel::mclapply(..., mc.cores = threads)` com `OMP_NUM_THREADS=1` e `OPENBLAS_NUM_THREADS=1`.
-  - Cronometrar tanto o tempo total quanto o tempo puro de ajuste/previsão (separando serialização/conversão de `DataFrame`), com warmup explícito dos **3 motores** (`bankai`, `statsforecast` e `R forecast`).
+  - Implementar worker R mantendo **`stepwise = TRUE`** e paralelizando **entre séries** via `parallel::mclapply(..., mc.cores = threads)` com `OMP_NUM_THREADS=1` e `OPENBLAS_NUM_THREADS=1`.
+  - Cronometrar separadamente preparação/conversão de dados e tempo puro de ajuste/previsão, com warmup explícito declarado dos **3 motores** (`bankai`, `statsforecast` e `R forecast`).
 - [ ] **2.2 — Parear modos de aproximação e intervalos no runner:**
-  - Suportar perfis explícitos de método: `bankai_exact`, `bankai_approx`, `bankai_auto`, `sf_exact`, `sf_approx`, `sf_auto`, `r_exact`, `r_approx`, `r_auto`, além de orçamento configurável `nmodels` e geração de intervalos `level=[80, 95]`.
-- [ ] **2.3 — Corrigir medição de memória no Linux (`PSS` + `cgroup` + por processo):**
-  - Substituir/complementar a soma bruta de `RSS` dos workers em `runner.py` pela soma do **PSS (`Proportional Set Size`)** lido de `/proc/[pid]/smaps_rollup` e pelo pico do container (`memory.peak` do cgroup v2), além de registrar o RSS do processo mestre e a média por worker filho.
-- [ ] **2.4 — Implementar pacote completo de métricas e inferência estatística (Seção 6):**
-  - **Pontual:** `MASE` (universal), mais métrica oficial por competição (`sMAPE`/`OWA` em M1/M3/M4/Tourism; `WAPE`/`WRMSSE` na M5; `VN1 Score = WAPE + |Bias%|` na VN1).
-  - **Intervalar (80% e 95%):** cobertura empírica, largura média escalada e **MSIS (Mean Scaled Interval Score — Winkler escalado)**.
-  - **Testes formais de comparação em painel:**
-    1. **TOST pareado (Schuirmann, 1987)** sobre $\Delta\text{MASE}_s$ tanto paramétrico (com erro-padrão robusto) quanto não-paramétrico (**Hodges–Lehmann / Wilcoxon TOST** sobre a mediana pareada, imune a outliers curtos $I(2)$) — **proibindo TOST sobre `sMAPE` em bases intermitentes (M5 e VN1)**;
-    2. **MCB (Multiple Comparisons with the Best — Koning et al., 2005)** baseado em ranks de Friedman/Nemenyi de `MASE` por série;
-    3. **MCS (`bankai-fast-mcs`, Barde 2025 / Hansen et al. 2011)** com protocolo formalizado de reamostragem cross-sectional ($b=1$ / clusterizado por grupo, nunca block bootstrap dependente da ordem arbitrária de `unique_id`!) e temporal nas bases/janelas alinhadas.
+  - Suportar perfis explícitos `bankai_exact`, `bankai_approx`, `bankai_auto`, `sf_exact`, `sf_approx`, `sf_auto`, `r_exact`, `r_approx`, `r_auto`, orçamento `nmodels` configurável e intervalos `level=[80, 95]`.
+- [ ] **2.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #11]` Substituir soma bruta de `RSS` por Memória Física Real (`PSS` + `cgroup`):** *O runner antigo somava o `RSS` de 32 processos filhos (contando 33× páginas compartilhadas no Linux), e a proposta original sugeria apenas "reportar total e por processo".*
+  - Ler o **PSS (`Proportional Set Size`)** em `/proc/[pid]/smaps_rollup` (que pondera páginas compartilhadas por $1/k$) + o pico físico do container (`memory.peak` do cgroup v2), mantendo também o RSS por processo individual.
+- [ ] **2.4 — Implementar pacote blindado de métricas e inferência estatística (Seção 6):**
+  - **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #04]` Métrica pontual sem patologia de zeros:** fixar **`MASE`** como métrica universal primária em todas as bases + métrica oficial de cada competição (`sMAPE`/`OWA` apenas em M1/M3/M4/Tourism onde $y_t > 0$; `WAPE`/`WRMSSE` na M5; `VN1 Score = WAPE + |Bias%|` na VN1) — **proibindo TOST sobre `sMAPE` em M5 e VN1** *(na proposta original, o `sMAPE` entrava de forma indiscriminada)*.
+  - **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #06]` Intervalos com *Strictly Proper Scoring Rule*:** além de cobertura empírica e largura média a 80% e 95%, calcular o **MSIS (Mean Scaled Interval Score — Winkler Score escalado pelo naive sazonal)** *(ausente na proposta original)*.
+  - **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #05]` TOST robusto a outliers curtos $I(2)$:** implementar TOST pareado (Schuirmann, 1987) sobre $\Delta\text{MASE}_s$ tanto não-paramétrico (**Hodges–Lehmann / Wilcoxon TOST** sobre a mediana pareada, imune a séries extremas de $n=14$ como `Y49`) quanto paramétrico com decomposição de cauda *(a proposta original não protegia contra caudas pesadas)*.
+  - **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #03]` Comparação múltipla adequada a painéis ($N \gg h$):**
+    1. Adicionar **MCB (Multiple Comparisons with the Best — Koning et al., 2005)** sobre ranks de Friedman/Nemenyi de `MASE` por série *(citado nas leituras do Esqueleto, mas esquecido na Seção 6 original)*;
+    2. Formalizar o **MCS (`bankai-fast-mcs`, Barde 2025)** com reamostragem cross-sectional ($b=1$ / *cluster bootstrap* por grupo, **nunca** *block bootstrap* dependente da ordem de `unique_id`!) e temporal apenas em eixos longos alinhados;
+    3. Remover Diebold–Mariano/HLN série-a-série em horizontes curtos ($h \le 18$).
+- [ ] **2.5 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva** em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ### 3. Quais itens do Esqueleto ela cumpre
 - **Seção 4 (Protocolo experimental):** processo isolado, aquecimento declarado dos 3 motores, métricas pontuais e intervalares completas.
-- **Tabela 2 (*"Menos memória"*, *"Acurácia equivalente"*, *"Intervalos calibrados"*) & Críticas #1, #2, #4, #6 e #8 dos revisores:** inclui referência canônica R, elimina inflação de memória por contagem múltipla de páginas compartilhadas, adiciona intervalos 80%/95% com MSIS e corrige a econometria dos testes em painel.
+- **Tabela 2 (*"Menos memória"*, *"Acurácia equivalente"*, *"Intervalos calibrados"*) & Críticas #1, #2, #4, #6 e #8 dos revisores:** inclui referência canônica R, mede RAM física real sem dupla contagem, avalia intervalos por cobertura + MSIS e blinda a econometria em painel.
 
 ### 4. Evidência de que foi cumprida com sucesso
-- Suíte `pytest` do `bankai-auto-arima-benchmark` passando com testes unitários verificados para `PSS` parser, worker R, `MSIS`, `TOST` (paramétrico + Wilcoxon), `MCB` e `MCS`.
-- Execução local/containerizada de `make smoke` rodando os 3 motores (`bankai`, `statsforecast`, `R forecast`) em uma base sazonal completa (`M1-Quarterly` ou `TourismSmall`) com JSONs válidos contendo `pss_peak_mib`, `msis_80`, `msis_95`, `tost_p_value` e `mcb_ranks`.
+- Suíte `pytest` do `bankai-auto-arima-benchmark` aprovada com testes unitários cobrindo `PSS` parser, worker R (`stepwise=TRUE`), `MSIS`, `TOST` (Hodges–Lehmann + paramétrico), `MCB` e `MCS` cross-sectional.
+- Execução containerizada de `make smoke` rodando os 3 motores (`bankai`, `statsforecast`, `R forecast`) em base sazonal completa com JSONs contendo `pss_peak_mib`, `msis_80`, `msis_95`, `tost_wilcoxon_p`, `mcb_ranks` e entrada gravada em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ---
 
@@ -124,31 +133,33 @@ Atualizar a infraestrutura do repositório `bankai-auto-arima-benchmark` para co
 **Status:** `PENDENTE` · **Repositórios:** `bankai-auto-arima-benchmark` e `bankai-auto-arima-knowledge`
 
 ### 1. Atividade a ser cumprida
-Executar os dois experimentos fundacionais que **definem a narrativa científica do artigo antes de qualquer campanha gigante ou redação**: (1) a paridade de ordem fixa e auditoria das divergências contra o R canônico, e (2) a ablação fatorial decompondo o speedup em *runtime*, *paralelismo* e *algoritmo (triagem CSS + orçamento `nmodels`)* — seguidos do pré-registro formal das margens e hipóteses.
+Executar os dois experimentos fundacionais que **definem a narrativa científica do artigo antes da campanha em escala ou da escrita**: (1) paridade de ordem fixa e auditoria tripla contra o R canônico, e (2) ablação fatorial decompondo o speedup em *runtime*, *paralelismo* e *algoritmo (CSS + `nmodels`)* — seguidos do reenquadramento honesto da tese e do pré-registro formal.
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **3.1 — Experimento de Paridade de Ordem Fixa (`bankai` vs `R forecast::Arima` vs `statsforecast`):**
-  - Rodar grade representativa de ordens fixadas `(p,d,q)(P,D,Q)_m` (com e sem constante/drift, `CSS-ML` e `ML`) em séries reais de M1, M3, M4, Tourism e VN1.
-  - Medir distribuição de $|\Delta \log L|$, $|\Delta \text{AICc}|$, $|\Delta \hat{y}_{t+h}|$ e $|\Delta \text{IC}_{95\%}|$.
-  - Confirmar empiricamente contra o R os 3 bugs identificados no `statsforecast` (`Y49`/`Y168` em `M3-Yearly`, `Y172` em `maInvert`, `vic-hol` em `TourismSmall`).
+- [ ] **3.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furos #02, #09 e #10]` Paridade de Ordem Fixa e Auditoria Tripla (`R` × `statsforecast` × `bankai`):**
+  - Rodar grade de ordens fixadas `(p,d,q)(P,D,Q)_m` (com e sem constante/drift, `CSS-ML` e `ML` puro) em séries reais de M1, M3, M4, Tourism e VN1, medindo $|\Delta \log L|$, $|\Delta \text{AICc}|$, $|\Delta \hat{y}_{t+h}|$ e $|\Delta \text{IC}_{95\%}|$.
+  - Confirmar diretamente no R `forecast::auto.arima` o comportamento nas séries onde `statsforecast` exibe os 3 bugs de tradução (`Y49`/`Y168` em `M3-Yearly`, `Y172` em `maInvert`, `vic-hol` em `TourismSmall`), consolidando a auditoria metodológica da baseline Python.
 - [ ] **3.2 — Experimento de Ablação Fatorial e Fronteira de Pareto (Seção 7):**
-  - Em subconjunto estratificado cobrindo todas as sazonalidades (`M3` completas + `M4 Monthly 5k` + `M5 1k` + `VN1 1k`):
+  - Em subconjunto estratificado (`M3` completas + `M4 Monthly 5k` + `M5 1k` + `VN1 1k`):
     - **Fator Runtime (1 core vs 1 core, `approximation=False`):** `R` vs `statsforecast` (Numba) vs `bankai` (Rust).
-    - **Fator Algoritmo (`approximation=False` vs `True` vs `Auto`):** medir ganho de tempo e impacto em `MASE`/`MSIS` nos 3 motores (isolando também o efeito do refit MLE top-3 do `bankai` vs top-1 do `statsforecast`).
-    - **Fator Arquitetura Paralela (`1 → 32 cores`):** Rayon memória compartilhada zero-copy vs `multiprocessing` Python vs `mclapply` R.
-    - **Fronteira de Pareto Tempo × `MASE`:** variando `nmodels ∈ {10, 20, 40, 60, 94}` com CSS ligado e desligado nos 3 motores.
-- [ ] **3.3 — Decisão de Posicionamento e Pré-Registro Datado (`PREREGISTRATION.md`):**
-  - Com os números da ablação em mãos, fixar em documento de decisão no `bankai-auto-arima-knowledge` o posicionamento exato do Título, Resumo e Seção 1.
-  - Publicar e commitar com timestamp no `bankai-auto-arima-benchmark` o arquivo `PREREGISTRATION.md` travando: margens de equivalência $\Delta_{\text{TOST}}$ para `MASE` e métricas nativas, nível $\alpha = 0,05$, protocolo de repetições escalonadas (**5 repetições** para células com mediana $< 5\text{ min}$; **3 repetições** com timeout de 4h para células multi-hora) e regras de exclusão de runs $< 1\text{ s}$ das faixas de speedup.
+    - **Fator Algoritmo (`approximation=False` vs `True` vs `Auto`):** ganho de tempo e efeito em `MASE`/`MSIS` nos 3 motores (isolando também o ganho de acurácia do refit MLE top-3 do `bankai` vs top-1 do `statsforecast`).
+    - **Fator Arquitetura Paralela (`1 → 32 cores`):** Rayon zero-copy vs `multiprocessing` Python vs `mclapply` R.
+    - **Fronteira de Pareto Tempo × `MASE`:** variando `nmodels ∈ {10, 20, 40, 60, 94}` com CSS ligado/desligado nos 3 motores.
+- [ ] **3.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furos #01, #04, #05 e #13]` Reenquadramento Honesto da Tese e Pré-Registro Escalonado (`PREREGISTRATION.md`):**
+  - *Substituindo o antigo número de capa único ("~10× pelo núcleo nativo")*, fixar em `decisions/01-posicionamento-pos-ablacao.md` os **dois números separados** que irão ao Resumo: (a) speedup e economia física de RAM (`PSS`) em **igualdade algorítmica estrita**, e (b) speedup combinado com CSS + refit MLE top-3 frente ao default `False` do wrapper Python.
+  - Publicar e commitar com timestamp no `bankai-auto-arima-benchmark` o arquivo `PREREGISTRATION.md` travando:
+    - Margens $\Delta_{\text{TOST}}$ sobre `MASE` (Hodges–Lehmann e média) + métricas nativas (sem `sMAPE` em M5/VN1);
+    - **Protocolo escalonado de repetições (`[MELHORIA — Furo #13]`):** **5 repetições** para células com mediana $< 5\text{ min}$ e **3 repetições** (com timeout de 4h) para células multi-hora *(substituindo a exigência inviável de 5 repetições em runs de 3h, que consumiria 60–80h de AWS)*;
+    - Exclusão de runs $< 1\text{ s}$ das faixas de speedup e retirada de subconjuntos `1k` do total agregado.
+- [ ] **3.4 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva** em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ### 3. Quais itens do Esqueleto ela cumpre
-- **Seção 1 (Pendência: definir posicionamento depois da ablação), Seção 3 (Figura do fluxo e Tabela de divergências), Seção 6 (Paridade com ordens fixadas) e Seção 7 inteira (De onde vem o ganho — ablação).**
-- **Tabela 2 (*"Estimador correto"* e *"Origem do ganho"*) & Ideia Adicional (*"Margens pré-registradas"* e *"Fronteira de Pareto"*).**
+- **Seção 1 (Posicionamento pós-ablação), Seção 3 (Tabela de divergências), Seção 6 (Paridade com ordens fixadas) e Seção 7 inteira (De onde vem o ganho — ablação).**
+- **Tabela 2 (*"Estimador correto"* e *"Origem do ganho"*) & Ideias Adicionais (*"Margens pré-registradas"* e *"Fronteira de Pareto"*).**
 
 ### 4. Evidência de que foi cumprida com sucesso
-- CSVs e tabelas da Ablação Fatorial e da Paridade de Ordem Fixa salvos e auditados, mostrando a fração exata do speedup por fator (`runtime`, `paralelismo`, `CSS`).
-- Nota de decisão `decisions/01-posicionamento-pos-ablacao.md` gravada no `bankai-auto-arima-knowledge` (e este `PLAN.md` reorganizado caso algum número mude premissas!).
-- Arquivo `PREREGISTRATION.md` commitado no `bankai-auto-arima-benchmark` **com data anterior** aos timestamps dos JSONs da campanha definitiva da Etapa 6.
+- CSVs e tabelas da Ablação Fatorial e da Paridade de Ordem Fixa auditados com a fração exata do speedup por fator (`runtime`, `paralelismo`, `CSS`).
+- Nota `decisions/01-posicionamento-pos-ablacao.md` gravada no `bankai-auto-arima-knowledge` e `PREREGISTRATION.md` commitado no `bankai-auto-arima-benchmark` **antes** da Etapa 6, mais registro em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ---
 
@@ -156,22 +167,23 @@ Executar os dois experimentos fundacionais que **definem a narrativa científica
 **Status:** `PENDENTE` · **Repositório:** `bankai-auto-arima-benchmark`
 
 ### 1. Atividade a ser cumprida
-Garantir uma **Seção 8 forte e irrefutável para o IJF** (eliminando o risco do Esqueleto de *"reduzir a 1 parágrafo se não mudar"*): rodar um piloto rápido entre os dois desenhos candidatos, escolher aquele em que o ganho de velocidade/memória **comprovadamente altera a decisão ou acurácia de previsão sob orçamento fixo de máquina**, e executar o estudo de caso completo.
+**`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #16]`** Substituir a cláusula frágil do Esqueleto (*"escolher uma pergunta que mude de resposta; se não mudar, reduzir a 1 parágrafo"*, que deixaria o artigo vulnerável a rejeição por falta de utilidade prática no IJF) por um **piloto decisório curto entre dois desenhos concretos**, executando de forma completa aquele em que o ganho computacional comprovadamente melhora a decisão ou acurácia de previsão sob orçamento fixo.
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **4.1 — Piloto Decisório Rápido (máx. 2–3 horas de máquina):**
-  - *Candidato A (Origem Móvel + Estabilidade de Seleção — Tashman, 2000):* sob o mesmo orçamento de tempo de parede $B$ (ex.: o tempo que `statsforecast` leva para rodar $K=1$ origem fixa em `M4 Monthly` e `VN1`), o `bankai` roda $K \in \{10, 12\}$ origens móveis; medir a redução na variância/instabilidade do conjunto vencedor do MCS (`bankai-fast-mcs`) ao avaliar em janela de teste independente.
-  - *Candidato B (Hierarquia Completa M5 — 42.840 séries em 12 níveis):* sob orçamento fixo de tempo e RAM, comparar estimação direta + reconciliação bottom-up/MinT em todos os 42.840 nós com `bankai` contra o que cabe no mesmo orçamento com `statsforecast` (ex.: ajuste apenas nos níveis agregados + desagregação top-down por proporções históricas).
+- [ ] **4.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #16]` Piloto Decisório Rápido (máx. 2–3 horas de máquina):**
+  - *Candidato A (Origem Móvel + Estabilidade de Seleção — Tashman, 2000):* sob orçamento idêntico de tempo de máquina $B$ (o tempo de $K=1$ origem fixa no `statsforecast` em `M4 Monthly` e `VN1`), o `bankai` roda $K \in \{10, 12\}$ origens móveis; medir a queda na variância/instabilidade do conjunto vencedor do MCS (`bankai-fast-mcs`) em janela de avaliação independente.
+  - *Candidato B (Hierarquia Completa M5 — 42.840 séries em 12 níveis):* sob orçamento idêntico de tempo e RAM, comparar estimação direta + reconciliação bottom-up/MinT nos 42.840 nós com `bankai` contra o ajuste restrito aos níveis agregados + desagregação top-down que cabe no mesmo orçamento com `statsforecast`.
 - [ ] **4.2 — Execução Completa do Caso Vencedor:**
-  - Selecionar o candidato (ou combinação enxuta) com evidência empírica mais nítida, rodar com protocolo isolado e exportar tabela + figura prontas para a Seção 8.
+  - Selecionar o candidato com impacto empírico mais forte, executar com isolamento de processo e exportar tabela + figura para a Seção 8.
+- [ ] **4.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva** em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ### 3. Quais itens do Esqueleto ela cumpre
 - **Seção 8 (Estudo de caso: o que o speedup compra), Tabela 2 (*"Utilidade prática"*) e Ideia Adicional (*"Reconciliação hierárquica na M5"*).**
 - **Críticas #3 (*"É engenharia. Qual é a contribuição científica?"*) e #13 (*"ARIMA é método antigo. Por que importa?"*).**
 
 ### 4. Evidência de que foi cumprida com sucesso
-- Registro do piloto em `decisions/02-estudo-de-caso-secao8.md` no `bankai-auto-arima-knowledge`.
-- Artefatos brutos (CSVs/JSONs) e gráfico vetorial demonstrando ganho substantivo de estabilidade de seleção ou de acurácia hierárquica sob orçamento computacional idêntico.
+- Decisão documentada em `decisions/02-estudo-de-caso-secao8.md` no `bankai-auto-arima-knowledge`.
+- CSVs brutos e figura vetorial demonstrando ganho substantivo sob orçamento computacional igual, mais registro em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ---
 
@@ -179,29 +191,30 @@ Garantir uma **Seção 8 forte e irrefutável para o IJF** (eliminando o risco d
 **Status:** `PENDENTE` · **Repositório:** `bankai-auto-arima`
 
 ### 1. Atividade a ser cumprida
-Com toda a matemática, defaults e paridade contra o R já validados nas Etapas 1–3 (sem risco de retrabalho!), promover o `bankai-auto-arima` de Alpha para **versão estável única**, blindar a proveniência *clean-room* MIT, empacotar a suíte diferencial pública e extrair os dados objetivos do processo de desenvolvimento para a Seção 9.
+**`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #14]`** *No Plano Estratégico inicial, esta etapa vinha na Fase 1 (antes do R e da Ablação), criando alto risco de retrabalho.* Agora posicionada no momento correto — após toda a matemática e paridade contra o R estarem validadas nas Etapas 1–3 — promove o `bankai-auto-arima` para **versão estável única**, formaliza a proveniência *clean-room* MIT, publica a suíte diferencial reutilizável e consolida os dados auditáveis da Seção 9.
 
 ### 2. Quais itens precisam ser feitos para alcançar
 - [ ] **5.1 — Proveniência Limpa e Documentação de Escopo:**
-  - Criar `PROVENANCE.md` declarando explicitamente a implementação *clean-room* em Rust puro a partir da literatura matemática publicada — Hyndman & Khandakar (2008), Gardner, Harvey & Phillips (1980, AS 154) e Cleveland et al. (1990, STL) — e o uso de `statsforecast` (Apache-2.0) e saídas numéricas tabuladas exclusivamente como oráculo de teste diferencial (zero derivação de código GPL como R `forecast` ou `rustima`).
-  - Documentar com precisão na API/docs o que é compatível com Nixtla `StatsForecast` e o que **não é suportado** nesta versão (ex.: regressores exógenos `X`/`X_df` no motor Rust).
+  - Criar `PROVENANCE.md` declarando a implementação *clean-room* em Rust puro a partir das formulações publicadas — Hyndman & Khandakar (2008), Gardner, Harvey & Phillips (1980, AS 154) e Cleveland et al. (1990, STL) — e o uso de `statsforecast` (Apache-2.0) e saídas numéricas apenas como oráculo diferencial (zero derivação de código GPL como R `forecast` ou `rustima`).
+  - Explicitar na documentação o que é compatível com Nixtla `StatsForecast` e o que **não é suportado** nesta versão (ex.: regressores exógenos `X`/`X_df` no motor Rust).
 - [ ] **5.2 — Maturidade Open-Source e Docs Hospedadas:**
-  - Adicionar `CONTRIBUTING.md`, `CHANGELOG.md`, `CITATION.cff` e política de manutenção.
-  - Publicar documentação limpa (GitHub Pages / MkDocs) com guia rápido, referência de API, fluxo do algoritmo e relatório verificável de cobertura Rust + Python.
-- [ ] **5.3 — Suíte de Testes Diferenciais Pública & Auditoria Objetiva do Git (Seção 9):**
-  - Estruturar a suíte de paridade diferencial (ordens fixadas, `ndiffs` KPSS/ADF/PP, `nsdiffs` STL/OCSB/CH, intervalos e invariantes de painel) com comando documentado para reuso por terceiros.
-  - Extrair por script a partir do histórico real de commits/PRs/tags (`v0.1.0a1` → release estável): linhas de Rust/Python, número de testes diferenciais e **tabela objetiva das classes de bugs capturadas pelo oráculo diferencial** (sem inventar "horas humanas" retroativas!), contrastando com os 3 bugs silenciosos achados na baseline manual.
+  - Adicionar `CONTRIBUTING.md`, `CHANGELOG.md`, `CITATION.cff`, política de manutenção e documentação hospedada (GitHub Pages / MkDocs) com cobertura verificável Rust + Python.
+- [ ] **5.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Suíte Diferencial Pública & Dados 100% Auditáveis da Seção 9 (Passado Git + Log Prospectivo):**
+  - *Na proposta original, pedia-se estimar "horas humanas e sessões" passadas a partir de 26 commits sem registro contemporâneo.* Substituir métricas retroativas subjetivas pela combinação de:
+    1. **Passado (`v0.1.0a1 → v0.2.0a6`):** script auditável extraindo de commits/PRs/tags LOC Rust/Python, contagem de testes diferenciais e **taxonomia objetiva das classes de bugs capturadas pelo oráculo diferencial** (contrastadas com os 3 bugs silenciosos da baseline manual `statsforecast`);
+    2. **Presente (`Etapas 1 → 5`):** consolidação das entradas reais registradas contemporaneamente em [`SESSION_LOG.md`](SESSION_LOG.md);
+    3. **Artefato público:** empacotamento documentado da suíte de testes diferenciais para reuso por outras implementações de ARIMA.
 - [ ] **5.4 — Publicar Release Estável Única (`v0.2.0` ou `v1.0.0`):**
-  - Remover status Alpha (`Development Status :: 5 - Production/Stable`), publicar no PyPI via Trusted Publishing e congelar o hash/versão para a Etapa 6.
+  - Atualizar classificador PyPI para `Development Status :: 5 - Production/Stable`, publicar wheels via Trusted Publishing e travar essa versão única para a Etapa 6.
 
 ### 3. Quais itens do Esqueleto ela cumpre
-- **Seção 3 (API compatível e não-suportados), Seção 4 (Pendência: versão única do pacote) e Seção 9 (Processo de desenvolvimento com LLM + Oráculo Diferencial).**
-- **Tabela 2 (*"Processo com LLM auditável"*), Críticas #9, #10 (*"Proveniência e licença"*) e #11 (*"Pacote em alfa, 1 mantenedor, 26 commits"*), além dos pré-requisitos formais da trilha JMLR MLOSS.**
+- **Seção 3 (API compatível e não-suportados), Seção 4 (Versão única do pacote), Seção 9 (Processo de desenvolvimento com LLM + Oráculo Diferencial) e Ideia Adicional (*"Suíte diferencial como artefato"*).**
+- **Tabela 2 (*"Processo com LLM auditável"*), Críticas #9, #10 e #11 dos revisores e requisitos formais da trilha JMLR MLOSS.**
 
 ### 4. Evidência de que foi cumprida com sucesso
-- Release estável publicada no PyPI e no GitHub Releases com classificador `5 - Production/Stable`, `cargo deny` limpo e URL da documentação hospedada no ar.
-- Arquivos `PROVENANCE.md`, `CONTRIBUTING.md`, `CITATION.cff` e `CHANGELOG.md` presentes na `main`.
-- CSV/tabela auditável de evolução de commits e taxonomia de bugs gerada por script e salva para a Seção 9.
+- Release estável publicada no PyPI/GitHub com `cargo deny` limpo e documentação hospedada ativa.
+- `PROVENANCE.md`, `CONTRIBUTING.md`, `CITATION.cff` e `CHANGELOG.md` na `main`.
+- CSV/tabela da Seção 9 gerado por script combinando histórico Git objetivo + [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ---
 
@@ -209,30 +222,29 @@ Com toda a matemática, defaults e paridade contra o R já validados nas Etapas 
 **Status:** `PENDENTE` · **Repositório:** `bankai-auto-arima-benchmark`
 
 ### 1. Atividade a ser cumprida
-Rodar a **campanha científica definitiva** usando **exclusivamente a versão estável congelada na Etapa 5**, seguindo estritamente o `PREREGISTRATION.md` da Etapa 3, cobrindo todas as bases completas + R + `statsforecast` (exato e aproximado), segunda arquitetura ARM64, casos de borda, geração 100% automatizada de tabelas `.tex` e figuras `.pdf`, e arquivamento imutável com DOI no Zenodo.
+Executar a **campanha científica definitiva** exclusivamente na tag estável congelada na Etapa 5, aplicando o protocolo pré-registrado da Etapa 3 (memória física `PSS`, repetições escalonadas, `MASE`+`MCB`+`MSIS`+`MCS`, inclusão de `R` e `statsforecast` exato/aproximado), segunda arquitetura ARM64, casos de borda, exportação 100% automatizada de `.tex`/`.pdf` e arquivamento com DOI no Zenodo.
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **6.1 — Campanha Principal em `c7a.8xlarge` (32 núcleos físicos AMD EPYC, SMT off):**
-  - Executar todas as bases completas (`M1` Y/Q/M, `M3` Y/Q/M, `Tourism` S/L, `M4` Q/M, `M5 Full` 30.490 séries e `VN1 Full` 15.053 séries — **retirando os subconjuntos `1k` do agregado principal**, movendo-os apenas para diagnóstico/apêndice).
-  - Aplicar o protocolo pré-registrado de repetições (5 repetições para células $< 5\text{ min}$, 3 repetições para células multi-hora, reportando **mediana e IQR**).
-  - Incluir `bankai` (auto/exato/aprox), `statsforecast` (exato e aproximado) e `R forecast::auto.arima` (com timeout pré-registrado documentado caso alguma célula multi-hora do R exceda 4h).
+- [ ] **6.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furos #03, #04, #05, #06, #11, #12 e #13]` Campanha Principal Blindada em `c7a.8xlarge` (32 cores AMD EPYC, SMT off):**
+  - Rodar todas as bases completas (`M1` Y/Q/M, `M3` Y/Q/M, `Tourism` S/L, `M4` Q/M, `M5 Full` 30.490 séries e `VN1 Full` 15.053 séries — retirando recortes `1k` do agregado principal).
+  - Aplicar as **repetições escalonadas pré-registradas** (5 repetições em `< 5 min`, 3 repetições com timeout de 4h em multi-hora, reportando mediana e IQR), coletando **`PSS` (`smaps_rollup`) / `cgroup memory.peak`**, `MASE`, métricas nativas, cobertura/largura/`MSIS` (80% e 95%), `TOST` (Hodges–Lehmann + paramétrico), `MCB` e `MCS` nos motores `bankai`, `statsforecast` (exato e aproximado) e `R forecast`.
 - [ ] **6.2 — Escala de Núcleos, Casos de Borda, 2ª Arquitetura ARM64 e Custo Financeiro:**
-  - Reexecutar curva `[1, 2, 4, 8, 16, 32]` cores na versão estável.
-  - Rodar subconjunto completo de generalização de hardware em **ARM64** (Apple Silicon 8 cores local + AWS Graviton `c7g`).
-  - Executar bateria dedicada de **robustez em casos de borda** ($n \in [1, 10]$, séries constantes, degraus, intermitência extrema com zeros, outliers e `NaN`s nas pontas/interior), medindo taxa de falha nos 3 motores.
-  - Calcular custo direto em **USD por 1.000 séries** (e núcleos-segundo por série) a preços públicos sob demanda da AWS.
+  - Reexecutar curva `[1, 2, 4, 8, 16, 32]` cores na release estável.
+  - Rodar subconjunto de generalização em **ARM64** (Apple Silicon 8 cores + AWS Graviton `c7g`).
+  - Executar bateria dedicada de **casos de borda** ($n \in [1, 10]$, séries constantes, degraus, zeros intermitentes extremos, outliers e `NaN`s nas pontas/interior), reportando taxa de falha nos 3 motores.
+  - Converter núcleos-hora em **USD por 1.000 séries** a preços sob demanda da AWS.
 - [ ] **6.3 — Automação "Zero Número Manual", Réplica Limpa e DOI Zenodo:**
-  - Criar pipeline `make replicate-paper` (ou comando único containerizado) que lê os CSVs/JSONs brutos da campanha e **exporta automaticamente todos os fragmentos `tables/*.tex` e gráficos vetoriais `figures/*.pdf`** prontos para o repositório LaTeX, além de atualizar o `README.md` do benchmark sem nenhuma divergência texto/tabela.
-  - Testar a replicação do relatório a partir do zero e emitir release arquivada no **Zenodo com DOI**.
+  - Criar `make replicate-paper` exportando automaticamente todos os fragmentos `tables/*.tex` e figuras vetoriais `figures/*.pdf` direto dos CSVs brutos e sincronizando o `README.md` do benchmark sem divergências.
+  - Validar réplica limpa em 1 comando e emitir release com **DOI no Zenodo**.
+- [ ] **6.4 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva** em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ### 3. Quais itens do Esqueleto ela cumpre
-- **Seção 4 (Comando único de replicação), Seção 5 inteira (Tempo, memória e escala), Seção 6 inteira (Tabelas finais de TOST, MCB, MCS, concordância de ordens e cobertura/MSIS 80% e 95%) e Material Suplementar.**
-- **Todos os itens pendentes da Tabela 2 (*"Mais rápido em escala"*, *"Menos memória"*, *"Escala com núcleos"*, *"Robustez"*, *"Replicável"*) e Críticas #5, #6, #7 e #12 dos revisores.**
+- **Seção 4 (Comando único de replicação), Seção 5 inteira (Tempo, memória e escala), Seção 6 inteira (Equivalência, MCB/MCS e intervalos) e Material Suplementar.**
+- **Tabela 2 (*"Mais rápido em escala"*, *"Menos memória"*, *"Escala com núcleos"*, *"Robustez"*, *"Replicável"*), Ideias Adicionais (*"Custo em dinheiro"*, *"Segunda arquitetura"*) e Críticas #5, #6, #7 e #12.**
 
 ### 4. Evidência de que foi cumprida com sucesso
-- Diretório de verificação final no `bankai-auto-arima-benchmark` onde **100% dos JSONs** exibem exatamente o mesmo `version` estável do `bankai-auto-arima` e timestamps posteriores ao `PREREGISTRATION.md`.
-- Script de geração produzindo todos os arquivos `tables/*.tex` e `figures/*.pdf` sem edição manual, com teste automatizado conferindo consistência numérica.
-- DOI público/reservado do Zenodo registrado.
+- 100% dos JSONs da campanha exibindo a mesma versão estável única do `bankai-auto-arima` e timestamps posteriores ao `PREREGISTRATION.md`.
+- Todos os arquivos `tables/*.tex` e `figures/*.pdf` gerados via script sem edição manual, DOI do Zenodo emitido e sessão registrada em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ---
 
@@ -240,29 +252,29 @@ Rodar a **campanha científica definitiva** usando **exclusivamente a versão es
 **Status:** `PENDENTE` · **Repositório:** `Working_paper_ML_optimization`
 
 ### 1. Atividade a ser cumprida
-Adaptar o template modular LaTeX/Overleaf `brunolbcavalcante/Working_paper_ML_optimization` para a arquitetura de ~20 páginas do artigo e escrever o manuscrito (`paper.tex`) e os slides 16:9 (`seminar.tex`) **estritamente na ordem inversa recomendada pelo Esqueleto** (das tabelas e resultados para a introdução e o resumo).
+Adaptar o template modular LaTeX `brunolbcavalcante/Working_paper_ML_optimization` para ~20 páginas e redigir o manuscrito (`paper.tex`) e os slides Beamer 16:9 (`seminar.tex`) na ordem inversa estrita do Esqueleto, incorporando todas as melhorias narrativas e metodológicas consolidadas nas Etapas 0–6.
 
 ### 2. Quais itens precisam ser feitos para alcançar
 - [ ] **7.1 — Infraestrutura LaTeX e Bibliografia Conferida:**
-  - Configurar `shared/metadata.tex`, macros SARIMA/Kalman/métricas em `shared/math.tex` e reorganizar `paper/sections/` para as seções do artigo + Apêndices A, B e C.
-  - Popular `shared/references.bib` com todas as 24+ referências do Esqueleto + Gneiting & Raftery (2007, MSIS), **conferindo manualmente volume, número, páginas e DOI** de cada entrada não marcada com `(v)` antes de citar.
-- [ ] **7.2 — Ordem Estrita de Escrita (Zero Número sem Tabela/Figura):**
-  1. Integrar `tables/*.tex` e `figures/*.pdf` exportados pela Etapa 6 + construir a **Figura vetorial do fluxo de busca** e a **Tabela de divergências algorítmicas (`R` vs `statsforecast` vs `bankai`)**;
-  2. Redigir **Seções 7 (Ablação)**, **6 (Equivalência, MCB/MCS, Intervalos e análise dos bugs da baseline)**, **5 (Tempo, Memória PSS e Escala)** e **8 (Estudo de Caso)**;
-  3. Redigir **Seções 3 (Desenho do Software)**, **4 (Protocolo Experimental)** e **9 (Verificação por Oráculo Diferencial & Declaração de IA)**;
-  4. Redigir **Seções 10–11 (Limitações francas e Conclusão em 3 frases fiéis às tabelas)**;
-  5. Redigir **Seções 1 (Introdução)** e **2 (Contexto e Trabalhos Relacionados, incluindo tabela comparativa `forecast`, `statsforecast`, `pmdarima`, `sktime`, `fable`)**;
-  6. Redigir **Título (pelo problema, não pela linguagem)** e **Resumo em 4 frases (~150 palavras)**.
-- [ ] **7.3 — Sincronizar Apresentação Beamer (`seminar.tex`) e Auditoria Anti-Revisor:**
+  - Configurar `shared/metadata.tex`, macros SARIMA/Kalman/métricas em `shared/math.tex` e organizar `paper/sections/` + Apêndices A, B e C.
+  - Popular `shared/references.bib` com as 24+ referências do Esqueleto + Gneiting & Raftery (2007, `MSIS`), conferindo volume, número, páginas e DOI de todas as não marcadas com `(v)`.
+- [ ] **7.2 — Ordem Estrita de Escrita (Incorporando as Melhorias sobre a Proposta Original):**
+  1. Integrar `tables/*.tex` e `figures/*.pdf` gerados por script + **Figura vetorial do fluxo de busca** + **Tabela de divergências algorítmicas (`R` vs `statsforecast` vs `bankai`)**;
+  2. Redigir **Seção 7 (Ablação)**, **Seção 6 (`[MELHORIA — Furos #02, #03, #04, #05, #06]`: paridade de ordem fixa, `TOST` robusto em `MASE`, `MCB`, `MCS` cross-sectional, `MSIS` 80/95% e auditoria dos 3 bugs da baseline Python)**, **Seção 5 (`[MELHORIA — Furos #11 e #13]`: tempo sem inflação `< 1s`, memória física `PSS` com M4 Monthly na capa e escala 2–32 cores + ARM)** e **Seção 8 (`[MELHORIA — Furo #16]`: estudo de caso vencedor do piloto)**;
+  3. Redigir **Seção 3 (Desenho do Software)**, **Seção 4 (Protocolo Experimental)** e **Seção 9 (`[MELHORIA — Furo #17]`: Engenharia Guiada por Oráculo Diferencial com histórico Git objetivo + dados prospectivos reais de `SESSION_LOG.md` + Declaração de IA)**;
+  4. Redigir **Seções 10–11 (Limitações francas e Conclusão em 3 frases atadas às tabelas)**;
+  5. Redigir **Seção 1 (Introdução)** e **Seção 2 (Contexto e Trabalhos Relacionados com tabela comparativa `forecast`, `statsforecast`, `pmdarima`, `sktime`, `fable`)**;
+  6. **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #01]`** Redigir **Título (pelo problema)** e **Resumo em 4 frases (~150 palavras)** separando com transparência o speedup em igualdade algorítmica estrita (+ `20×+` menos RAM física) do ganho combinado CSS + refit MLE top-3.
+- [ ] **7.3 — Sincronizar Apresentação Beamer (`seminar.tex`), Testar Anonimização e Fechar Log:**
   - Popular `presentation/sections/01..07.tex` e `backup/backup.tex` reutilizando os mesmos fragmentos `tables/*.tex` e `figures/*.pdf`.
-  - Testar compilação limpa em **ambos os modos** (`\anonymousfalse` e `\anonymoustrue`) sem nenhum `\placeholder{...}`, warning de citação indefinida ou vazamento de autoria no modo anônimo.
+  - Compilar `paper.tex` com `\anonymousfalse` e `\anonymoustrue` verificando zero placeholders, zero warnings bibliográficos e zero vazamento de identidade no modo duplo-cego, registrando a sessão final em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ### 3. Quais itens do Esqueleto ela cumpre
 - **Seção 1 inteira do Esqueleto (Título/Resumo, Seções 1 a 11, Apêndices/Suplemento e Ordem de Escrita) e Seção 5 do Esqueleto (Leituras conferidas).**
 
 ### 4. Evidência de que foi cumprida com sucesso
-- `paper.pdf` (~20 páginas com referências) e `seminar.pdf` (16:9) compilando sem erros nem placeholders, com 100% dos números do texto rastreáveis aos fragmentos `tables/*.tex`.
-- Checklist completo das 13 críticas da página 3 do Esqueleto + 12 furos da Análise Crítica marcado item por item com a página/tabela exata do PDF que neutraliza cada ponto.
+- `paper.pdf` (~20 páginas) e `seminar.pdf` (16:9) compilados sem erros nem placeholders, com 100% dos números do texto vindos de `tables/*.tex`.
+- Checklist das 13 críticas da pág. 3 do Esqueleto + **todos os 17 itens da Matriz de Melhorias abaixo** conferidos com indicação da página/tabela correspondente no PDF final.
 
 ---
 
@@ -270,23 +282,50 @@ Adaptar o template modular LaTeX/Overleaf `brunolbcavalcante/Working_paper_ML_op
 **Status:** `PENDENTE` · **Repositórios:** `Working_paper_ML_optimization` e `bankai-auto-arima-knowledge`
 
 ### 1. Atividade a ser cumprida
-Executar a submissão científica sem violar regras de revisão duplo-cega, colher validação técnica externa no momento adequado e destravar os artigos derivados de curto prazo (*Foresight* e planos de contingência *JSS* / *JMLR MLOSS*).
+**`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #15]`** *Na proposta original, contava-se com prorrogação da chamada especial do IJF (encerrada em 31/10/2026) e sugeria-se postar arXiv + abrir issues públicas antes de submeter anônimo ao IJF, criando atrito direto com a revisão duplo-cega.* Esta etapa conduz a submissão à **trilha regular do IJF** protegendo rigorosamente o anonimato duplo-cego e coordenando o timing correto do preprint, do contato com mantenedores upstream e dos derivados (*Foresight*, *JSS* e *MLOSS*).
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **8.1 — Verificação Formal das Regras Vigentes do IJF (Double-Blind × Preprint):**
-  - Reler na semana da submissão o *Guide for Authors* do *International Journal of Forecasting* (Elsevier): confirmar a regra exata sobre preprints no arXiv sob revisão duplo-cega e preparar pacote suplementar de código/dados **100% anonimizado** para a equipe de reprodutibilidade (Boylan et al., 2015).
-- [ ] **8.2 — Submissão Principal ao IJF (e Preprint / Revisão Amigável no Timing Compatível):**
-  - Converter/formatar para o modelo Elsevier do IJF (enxugando Seção 3 em 2 páginas e mantendo Seções 6, 7 e 8 como centro), protocolar a submissão e, respeitando a política confirmada em 8.1, publicar o Working Paper no arXiv + enviar nota construtiva/PR aos mantenedores do `statsforecast` reportando os bugs encontrados e propondo integração opcional upstream.
-- [ ] **8.3 — Preparar Derivado Prático (*Foresight* — IIF) e Contingência Rápida (*JSS* / *MLOSS*):**
-  - Após o preprint público, redigir versão aplicada de 1.500–4.500 palavras **sem equações** focada em custo em dólares/horas e backtests/hierarquias em escala para a *Foresight (IIF)*.
-  - Manter mapeado o corte rápido para *JSS* (longo) ou *JMLR MLOSS* (4 páginas) caso o editor do IJF redirecione por escopo de software.
+- [ ] **8.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #15]` Verificação Formal Double-Blind × Preprint no *Guide for Authors* do IJF:**
+  - Confirmar nas instruções vigentes da Elsevier/IJF na semana da submissão a política exata sobre preprints no arXiv em revisão duplo-cega e montar repositório/pacote suplementar **100% anonimizado** (sem menção a `bankai-*` ou links pessoais no PDF e nos scripts submetidos) para a equipe de reprodutibilidade (Boylan et al., 2015).
+- [ ] **8.2 — Submissão Principal à Trilha Regular do IJF (e Preprint / Contato Upstream no Timing Compatível):**
+  - Formatar no modelo Elsevier do IJF (abertura pela pergunta substantiva de previsão; Seções 6, 7 e 8 no centro; Seção 3 em 2 páginas) e protocolar a submissão.
+  - Respeitando estritamente a janela permitida confirmada em `8.1`, publicar o Working Paper no arXiv e enviar comunicação construtiva/PR aos mantenedores do `statsforecast` (reportando os 3 bugs identificados e propondo backend opcional upstream).
+- [ ] **8.3 — Artigo Executivo (*Foresight* — IIF) e Contingência Imediata (*JSS* / *JMLR MLOSS*):**
+  - Após o preprint público, redigir texto aplicado de 1.500–4.500 palavras **sem equações** focado em custo financeiro e operacional em escala para a *Foresight (IIF)*.
+  - Manter prontos os cortes de adaptação rápida para **JSS** (artigo estatístico longo, gratuito/aberto) ou **JMLR MLOSS** (4 páginas) caso o editor do IJF redirecione por escopo de software *(substituindo SoftwareX como alternativa primária)*.
 
 ### 3. Quais itens do Esqueleto ela cumpre
 - **Seção 4 do Esqueleto (Periódicos e como adaptar o paper a cada um) e Ideias Adicionais (*"Revisão amigável"* e *"Adoção a montante"*).**
 
 ### 4. Evidência de que foi cumprida com sucesso
-- Comprovante de submissão protocolado no sistema editorial do IJF com suplemento reprodutível anexado.
-- Preprint público no arXiv (no momento compatível com o item 8.1) e rascunho derivado da *Foresight* iniciado no repositório.
+- Submissão protocolada na trilha regular do IJF com pacote suplementar anônimo verificado.
+- Preprint público no arXiv (no timing compatível com `8.1`) e rascunho da *Foresight* iniciado.
+
+---
+
+## Matriz de Verificação das 17 Melhorias sobre a Proposta Original
+
+Para consulta rápida, todos os **17 furos** catalogados em `docs/Catalogo de Furos e Substituicoes Bankai AutoARIMA.pdf` estão incorporados nos seguintes pontos deste `PLAN.md`:
+
+| ID | O Que Havia na Proposta Original | Melhoria Adotada Neste `PLAN.md` | Localização Exata |
+| :---: | :--- | :--- | :--- |
+| **#01** | Número de capa "~10×" atribuído só ao motor nativo | Separar no Resumo/texto o speedup em igualdade algorítmica estrita (+20×+ menos RAM física) do ganho combinado CSS + refit MLE top-3 | `Etapa 3 (3.3)` e `Etapa 7 (7.2.6)` |
+| **#02** | Postura defensiva ("perde em 10/13 bases e +5% no M3-Yearly") | Virada para auditoria tripla (`R` × `statsforecast` × `bankai`) expondo 3 bugs de tradução e default `False` da baseline Python | `Etapa 0`, `Etapa 3 (3.1)` e `Etapa 7 (7.2.2)` |
+| **#03** | DM/HLN + MCS sem eixo de painel definido e sem MCB | Adicionar `MCB` (Koning 2005) sobre ranks, formalizar `MCS` cross-sectional sem blocos em `unique_id` e retirar DM em $h$ curto | `Etapa 2 (2.4)` e `Etapa 6 (6.1)` |
+| **#04** | `sMAPE` usado em equivalência (TOST) de M5 e VN1 (zeros) | Travar `MASE` universal + métrica nativa da competição, proibindo TOST sobre `sMAPE` em bases intermitentes | `Etapa 2 (2.4)` e `Etapa 3 (3.3)` |
+| **#05** | TOST apenas na média bruta (vulnerável a 1 outlier $I(2)$ curto) | Pré-registrar TOST não-paramétrico de Hodges–Lehmann / Wilcoxon (mediana pareada) + análise de cauda | `Etapa 2 (2.4)` e `Etapa 3 (3.3)` |
+| **#06** | Intervalos avaliados só por cobertura e largura separadas | Adicionar `MSIS` (Winkler Score escalado — *strictly proper scoring rule*) a 80% e 95% | `Etapa 2 (2.4)` e `Etapa 6 (6.1)` |
+| **#07** | Código Rust com `m >= 12 && n >= 60` em `approximation=None` | Alinhar `src/fast_arima.rs:880` à regra canônica do R (`n > 150 \|\| m > 12`) | `Etapa 1 (TDD 1.1)` |
+| **#08** | `AutoARIMA.fit(n_jobs=-1)` diferente de `StatsForecast.fit` | Selecionar sempre o primeiro vizinho canônico que melhora (*first-improvement*), garantindo igualdade bit-a-bit entre APIs | `Etapa 1 (TDD 1.2)` |
+| **#09** | Sem API pública de ordem fixa, sem getters e sem `ML` puro | Expor ordem fixa com `method ∈ {"CSS-ML", "ML", "CSS"}` (incluindo `x0 = 0` para `ML`) + coeficientes + `n_models_evaluated` | `Etapa 1 (TDD 1.3)` |
+| **#10** | Equivalência de `drift` vs `xreg=1:n` do R assumida sem teste | Auditar estado inicial $P_0$ de Gardner (1980) em `(1,1,1)+drift` e `(0,1,1)(0,1,1)[12]+drift` contra o R | `Etapa 1 (TDD 1.4)` e `Etapa 3 (3.1)` |
+| **#11** | Memória medida somando `RSS` de 32 workers (conta 33× libs) | Medir memória física real no Linux via `PSS` (`/proc/[pid]/smaps_rollup`) + `cgroup memory.peak` | `Etapa 2 (2.3)` e `Etapa 6 (6.1)` |
+| **#12** | "Incluir o R" sem regra de paralelismo nem fronteira de I/O | Worker R com `stepwise = TRUE` paralelizado entre séries (`mclapply`, `OMP_NUM_THREADS=1`) e I/O cronometrado à parte | `Etapa 2 (2.1)` e `Etapa 3 (3.2)` |
+| **#13** | 5 repetições cegas em tudo (~60–80h AWS nas bases grandes) | Protocolo escalonado pré-registrado: 5 reps em `< 5 min` e 3 reps (timeout 4h) em multi-hora; sem `1k` no total e sem `< 1s` nas faixas | `Etapa 3 (3.3)` e `Etapa 6 (6.1)` |
+| **#14** | Fase 1 do Plano antigo congelava `v1.0` + MkDocs antes do R | Ordem invertida corrigida: Etapas 1–4 validam código, R, ablação e estudo de caso; só a Etapa 5 congela release estável e docs | `Visão Rápida` e `Etapa 5` |
+| **#15** | Esperança na chamada fechada (31/10/2026) + atrito double-blind | Foco na trilha regular do IJF + checagem formal double-blind Elsevier antes de publicar preprint/issues + suplemento anônimo | `Etapa 8 (8.1–8.3)` |
+| **#16** | "Reduzir Seção 8 a 1 parágrafo se não mudar" + 11 extras | Piloto decisório na Etapa 4 (*Origem Móvel + MCS* vs *Hierarquia M5 42.840 nós*) + corte explícito de IPCA/SGS, JOSS, SoftwareX, CI histórico e Paper 2 | `Governança (Regra 5)` e `Etapa 4 (4.1)` |
+| **#17** | Estimar "horas humanas" passadas de memória e sem log ativo | Histórico `a1→a6` 100% objetivo via Git/oráculo + [`SESSION_LOG.md`](SESSION_LOG.md) prospectivo ativo desde já nas Etapas 1 a 7 | `Governança (Regra 4)`, `Etapas 1–7` e `Etapa 5 (5.3)` |
 
 ---
 
@@ -295,4 +334,4 @@ Executar a submissão científica sem violar regras de revisão duplo-cega, colh
 | Data | Origem da Mudança | Premissa Antiga | Nova Diretriz Adotada no Plano |
 | :--- | :--- | :--- | :--- |
 | `18/12/2026` | Benchmark justo nas 8 bases leves (`a5b7961`) | O `bankai` teria `sMAPE`/`MASE` sistematicamente pior em 10/13 bases e erro próprio no `M3-Yearly`. | Em igualdade de `approximation`, o `bankai` vence em `MASE` em 6/8 bases leves; divergências em `M3-Yearly`/`TourismSmall` decorrem de 3 bugs de tradução no `statsforecast/arima.py` + default `approximation=False` no wrapper Python. |
-| `19/12/2026` | Auditoria Red-Team (`Analise Critica...pdf`) | Lançar `v1.0.0` e MkDocs na Fase 1 *antes* de rodar o R e a Ablação; usar soma de `RSS`, TOST em `sMAPE` nas 13 bases e 5 repetições em runs de 3 horas. | **Ordem invertida corrigida:** primeiro corrigir `m > 12` + determinismo + ordem fixa (Etapa 1), integrar R + `PSS` + `MCB`/`MSIS`/TOST em `MASE` (Etapa 2) e rodar Ablação + Pré-Registro (Etapa 3); só congelar release estável na Etapa 5. Repetições escalonadas (5 reps `< 5 min`, 3 reps multi-hora) e corte de IPCA/SGS do Paper 1. |
+| `19/12/2026` | Auditoria Red-Team & Catálogo de 17 Substituições (`ed284b5`) | Lançar `v1.0.0` e MkDocs na Fase 1 *antes* de rodar o R e a Ablação; usar soma de `RSS`, TOST em `sMAPE` nas 13 bases, 5 repetições em runs de 3h e reconstruir horas passadas de memória. | Incorporadas e etiquetadas as **17 melhorias sobre a proposta original** (`[MELHORIA — Furo #01..#17]`), incluindo reordenação das etapas, `PSS`/cgroup, `MASE`+`MCB`+`MSIS`, piloto da Seção 8 e criação imediata de `SESSION_LOG.md` prospectivo. |

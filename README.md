@@ -10,11 +10,12 @@ Repositório privado de organização científica, decisões metodológicas, aud
 
 ## Bússola de Execução (Plano Mestre Vivo)
 
-- **[`PLAN.md`](PLAN.md)** — Plano mestre vivo estruturado etapa por etapa nas 4 dimensões obrigatórias:
+- **[`PLAN.md`](PLAN.md)** — Plano mestre vivo estruturado etapa por etapa nas 4 dimensões obrigatórias, com todas as **17 melhorias sobre a proposta original** explicitamente etiquetadas (`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #01..#17]`):
   1. *Atividade a ser cumprida*
   2. *Quais itens precisam ser feitos para alcançar*
   3. *Quais itens do Esqueleto ela cumpre*
   4. *Evidência de que foi cumprida com sucesso*
+- **[`SESSION_LOG.md`](SESSION_LOG.md)** — Log prospectivo ativo de sessões, testes diferenciais e bugs capturados em tempo real (insumo auditável da Seção 9).
 - **Etapa Concluída:** `Etapa 0` (Benchmark justo nas 8 bases leves completas + Auditoria Red-Team).
 - **Próxima Tarefa Ativa:** **`Etapa 1` — Correções Algorítmicas, Determinismo e API de Ordem Fixa no Rust (`bankai-auto-arima`)**.
 

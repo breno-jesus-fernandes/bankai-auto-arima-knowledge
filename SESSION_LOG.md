@@ -1,0 +1,9 @@
+# Log Prospectivo de Sessões de Desenvolvimento e Pesquisa (`SESSION_LOG.md`)
+
+> **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]`**  
+> Instrumento prospectivo criado em `19/12/2026` para registrar **em tempo real** cada sessão de engenharia, benchmark e escrita a partir da Etapa 0, alimentando a **Seção 9** do artigo com dados contemporâneos verificáveis (em complemento à extração objetiva via Git dos commits `v0.1.0a1 → v0.2.0a6`, sem estimativas subjetivas de memória).
+
+| Data | Etapa (`PLAN.md`) | Repositório(s) | Atividade Executada | Duração Aprox. | Testes / Oráculo Diferencial | Bugs ou Divergências Capturados | Commit / Evidência |
+| :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
+| `18/12/2026` | `Etapa 0` | `bankai-auto-arima` | Pareamento justo de `approximation` (`False` vs `False` e `True` vs `True`), warmup simétrico e diagnóstico nas 8 bases leves completas (4.469 séries). | ~1h30 | `tests/test_fair_benchmark.py` + `ci_gate.py` + inspeção de ordens nas piores séries | Identificada assimetria de default (`sf` `False` vs `bankai` `None`) + **3 bugs de tradução manual no `statsforecast/arima.py`**: `ndiffs` `diff[1:]` (linha 1348), `maInvert` invertido (linha 276) e `nsdiffs` `<= 2*m` (linha 1466). | `bankai-auto-arima@a5b7961` |
+| `19/12/2026` | `Etapa 0` | `bankai-auto-arima-knowledge` | Auditoria *Red-Team* do Esqueleto e do Plano inicial, catalogação dos 17 furos/substituições e estruturação do `PLAN.md` vivo. | ~1h10 | Inspeção estática diferencial de `src/fast_arima.rs` e `src/lib.rs` vs `forecast::auto.arima` | Identificadas **4 dívidas internas no Rust** antes da campanha: limiar `m >= 12` (linha 880), lote paralelo intra-série vs *first-improvement*, falta de ramo `ML` puro `x0=0` em ordem fixa e checagem inicial de `drift`. | `knowledge@d2d9cce..ed284b5` |
