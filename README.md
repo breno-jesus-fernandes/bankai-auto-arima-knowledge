@@ -25,3 +25,4 @@ Repositório privado de organização científica, decisões metodológicas, aud
 - [`docs/Esqueleto paper bankai-auto-arima.pdf`](docs/Esqueleto%20paper%20bankai-auto-arima.pdf) — Esqueleto original do artigo (20 páginas), afirmações, críticas de revisores, periódicos e leituras.
 - [`docs/Plano Estrategico Bankai AutoARIMA.pdf`](docs/Plano%20Estrategico%20Bankai%20AutoARIMA.pdf) — Primeiro plano operacional integrando biblioteca, benchmark e repositório LaTeX.
 - [`docs/Analise Critica Esqueleto e Plano Bankai AutoARIMA.pdf`](docs/Analise%20Critica%20Esqueleto%20e%20Plano%20Bankai%20AutoARIMA.pdf) — Auditoria crítica (*Red-Team / Referee #2*) que originou a reorganização registrada em [`PLAN.md`](PLAN.md).
+- [`docs/Catalogo de Furos e Substituicoes Bankai AutoARIMA.pdf`](docs/Catalogo%20de%20Furos%20e%20Substituicoes%20Bankai%20AutoARIMA.pdf) — Mapa *De → Furo → Proposta de Substituição* detalhando os 17 furos e os itens retirados do escopo do Paper 1.
