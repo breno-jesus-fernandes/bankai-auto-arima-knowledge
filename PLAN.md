@@ -1,7 +1,7 @@
 # Plano Mestre Vivo — Ecossistema `bankai-auto-arima` (Biblioteca, Benchmark e Artigos)
 
-> **Status Global:** `Em Execução` · **Última atualização:** `19/12/2026`  
-> **Próxima Etapa Ativa:** **[Etapa 2 — Motor R Canônico, Memória Física (`PSS`) e Métricas Estatísticas Blindadas](#etapa-2--motor-r-canônico-memória-física-pss-e-métricas-estatísticas-blindadas)**  
+> **Status Global:** `Em Execução` · **Última atualização:** `19/12/2026` (Etapa 2 concluída)  
+> **Próxima Etapa Ativa:** **[Etapa 3 — Ablação Fatorial, Paridade contra o R e Pré-Registro Científico](#etapa-3--ablação-fatorial-paridade-contra-o-r-e-pré-registro-científico)**  
 > **Repositórios Coordenados:**
 > - **Conhecimento (Bússola):** [`breno-jesus-fernandes/bankai-auto-arima-knowledge`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-knowledge) *(privado)*
 > - **Biblioteca:** [`breno-jesus-fernandes/bankai-auto-arima`](https://github.com/breno-jesus-fernandes/bankai-auto-arima)
@@ -23,6 +23,7 @@
    - **Série histórica pública de benchmark a cada commit** → mantido apenas `benchmarks/ci_gate.py` como trava automática de regressão no CI;
    - **Experimento replicado 3–5× de porte por LLM** → isolado integralmente como **Paper 2 independente**, iniciado somente após a submissão do Paper 1.
 6. **Adaptação dinâmica a novas descobertas:** este plano **não é estático**. Sempre que um resultado empírico alterar uma premissa, reorganizamos imediatamente as etapas seguintes e registramos a mudança em **[Registro Vivo de Mudanças de Premissas](#registro-vivo-de-mudanças-de-premissas)**.
+7. **Itens dependentes de conta AWS ficam como `TODO` (decisão de `19/12/2026`):** todo item que exige a conta AWS (EC2 `c7a`/Graviton `c7g`, ECS, ECR, S3) está marcado com **`[TODO — requer conta AWS]`** e **não bloqueia** o avanço dos demais itens da mesma etapa. Esses itens são executados em bloco quando a conta estiver disponível; até lá, a etapa correspondente só pode ser fechada como `CONCLUÍDA (parte local)`.
 
 ---
 
@@ -33,8 +34,8 @@
 | :--- | :--- | :--- | :---: |
 | **[Etapa 0](#etapa-0--auditoria-red-team-e-benchmark-justo-nas-séries-leves)** | Auditoria Red-Team e benchmark justo inicial nas 8 bases leves (4.469 séries) | `bankai-auto-arima` + `knowledge` | `CONCLUÍDA` |
 | **[Etapa 1](#etapa-1--correções-algorítmicas-determinismo-e-api-de-ordem-fixa-no-rust)** | Alinhamento canônico com o R, determinismo intra-série e API de ordem fixa no Rust | `bankai-auto-arima` | `CONCLUÍDA` |
-| **[Etapa 2](#etapa-2--motor-r-canônico-memória-física-pss-e-métricas-estatísticas-blindadas)** | Worker R `forecast::auto.arima`, medição física `PSS`/cgroup e testes `TOST`/`MCB`/`MSIS`/`MCS` | `bankai-auto-arima-benchmark` | `PRÓXIMA` |
-| **[Etapa 3](#etapa-3--ablação-fatorial-paridade-contra-o-r-e-pré-registro-científico)** | Ablação fatorial, paridade de ordem fixa contra o R, definição da tese final e pré-registro | `bankai-auto-arima-benchmark` + `knowledge` | `PENDENTE` |
+| **[Etapa 2](#etapa-2--motor-r-canônico-memória-física-pss-e-métricas-estatísticas-blindadas)** | Worker R `forecast::auto.arima`, medição física `PSS`/cgroup e testes `TOST`/`MCB`/`MSIS`/`MCS` | `bankai-auto-arima-benchmark` | `CONCLUÍDA` |
+| **[Etapa 3](#etapa-3--ablação-fatorial-paridade-contra-o-r-e-pré-registro-científico)** | Ablação fatorial, paridade de ordem fixa contra o R, definição da tese final e pré-registro | `bankai-auto-arima-benchmark` + `knowledge` | `PRÓXIMA` |
 | **[Etapa 4](#etapa-4--piloto-e-execução-do-estudo-de-caso-com-orçamento-igual)** | Piloto decisório (Origem Móvel + MCS vs Hierarquia M5 42.840 nós) e estudo de caso | `bankai-auto-arima-benchmark` | `PENDENTE` |
 | **[Etapa 5](#etapa-5--congelamento-da-release-estável-governança-mit-e-suíte-diferencial)** | Release estável única, proveniência clean-room MIT, suíte diferencial pública e auditoria Git | `bankai-auto-arima` | `PENDENTE` |
 | **[Etapa 6](#etapa-6--campanha-definitiva-em-escala-2ª-arquitetura-arm-replicação-1-comando-e-doi)** | Campanha final AWS (AMD 32c + ARM64), casos de borda, exportador `.tex`/`.pdf` e DOI Zenodo | `bankai-auto-arima-benchmark` | `PENDENTE` |
@@ -94,21 +95,21 @@ Resolver as 4 dívidas ocultas identificadas na auditoria do código Rust/PyO3 (
 ---
 
 ## Etapa 2 — Motor R Canônico, Memória Física (`PSS`) e Métricas Estatísticas Blindadas
-**Status:** `PRÓXIMA` · **Repositório:** `bankai-auto-arima-benchmark`
+**Status:** `CONCLUÍDA` (19/12/2026) · **Repositório:** `bankai-auto-arima-benchmark` · **Branch:** [`claude/ecstatic-hawking-t8hzmd`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/tree/claude/ecstatic-hawking-t8hzmd) *(aguardando merge na `main`)*
 
 ### 1. Atividade a ser cumprida
 Atualizar a infraestrutura do repositório `bankai-auto-arima-benchmark` substituindo as medições e testes vulneráveis da proposta original por alternativas blindadas contra pareceristas de sistemas e de econometria: paralelismo correto no R `forecast::auto.arima`, medição física real de memória no Linux (`PSS` / `cgroup`) e inferência formal em painel (`MASE`, `MSIS`, `TOST` robusto, `MCB` e `MCS` cross-sectional).
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **2.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #12]` Integrar worker R canônico preservando `stepwise = TRUE` e separando I/O:** *A proposta original pedia apenas "incluir o R", sem alertar que `auto.arima(..., parallel=TRUE)` desliga `stepwise` nem separar o custo de `DataFrame`.*
+- [x] **2.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #12]` Integrar worker R canônico preservando `stepwise = TRUE` e separando I/O:** *A proposta original pedia apenas "incluir o R", sem alertar que `auto.arima(..., parallel=TRUE)` desliga `stepwise` nem separar o custo de `DataFrame`.*
   - Instalar R + pacote `forecast` no `Dockerfile` (`linux/amd64` e `linux/arm64`).
   - Implementar worker R mantendo **`stepwise = TRUE`** e paralelizando **entre séries** via `parallel::mclapply(..., mc.cores = threads)` com `OMP_NUM_THREADS=1` e `OPENBLAS_NUM_THREADS=1`.
   - Cronometrar separadamente preparação/conversão de dados e tempo puro de ajuste/previsão, com warmup explícito declarado dos **3 motores** (`bankai`, `statsforecast` e `R forecast`).
-- [ ] **2.2 — Parear modos de aproximação e intervalos no runner:**
+- [x] **2.2 — Parear modos de aproximação e intervalos no runner:**
   - Suportar perfis explícitos `bankai_exact`, `bankai_approx`, `bankai_auto`, `sf_exact`, `sf_approx`, `sf_auto`, `r_exact`, `r_approx`, `r_auto`, orçamento `nmodels` configurável e intervalos `level=[80, 95]`.
-- [ ] **2.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #11]` Substituir soma bruta de `RSS` por Memória Física Real (`PSS` + `cgroup`):** *O runner antigo somava o `RSS` de 32 processos filhos (contando 33× páginas compartilhadas no Linux), e a proposta original sugeria apenas "reportar total e por processo".*
+- [x] **2.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #11]` Substituir soma bruta de `RSS` por Memória Física Real (`PSS` + `cgroup`):** *O runner antigo somava o `RSS` de 32 processos filhos (contando 33× páginas compartilhadas no Linux), e a proposta original sugeria apenas "reportar total e por processo".*
   - Ler o **PSS (`Proportional Set Size`)** em `/proc/[pid]/smaps_rollup` (que pondera páginas compartilhadas por $1/k$) + o pico físico do container (`memory.peak` do cgroup v2), mantendo também o RSS por processo individual.
-- [ ] **2.4 — Implementar pacote blindado de métricas e inferência estatística (Seção 6):**
+- [x] **2.4 — Implementar pacote blindado de métricas e inferência estatística (Seção 6):**
   - **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #04]` Métrica pontual sem patologia de zeros:** fixar **`MASE`** como métrica universal primária em todas as bases + métrica oficial de cada competição (`sMAPE`/`OWA` apenas em M1/M3/M4/Tourism onde $y_t > 0$; `WAPE`/`WRMSSE` na M5; `VN1 Score = WAPE + |Bias%|` na VN1) — **proibindo TOST sobre `sMAPE` em M5 e VN1** *(na proposta original, o `sMAPE` entrava de forma indiscriminada)*.
   - **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #06]` Intervalos com *Strictly Proper Scoring Rule*:** além de cobertura empírica e largura média a 80% e 95%, calcular o **MSIS (Mean Scaled Interval Score — Winkler Score escalado pelo naive sazonal)** *(ausente na proposta original)*.
   - **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #05]` TOST robusto a outliers curtos $I(2)$:** implementar TOST pareado (Schuirmann, 1987) sobre $\Delta\text{MASE}_s$ tanto não-paramétrico (**Hodges–Lehmann / Wilcoxon TOST** sobre a mediana pareada, imune a séries extremas de $n=14$ como `Y49`) quanto paramétrico com decomposição de cauda *(a proposta original não protegia contra caudas pesadas)*.
@@ -116,15 +117,28 @@ Atualizar a infraestrutura do repositório `bankai-auto-arima-benchmark` substit
     1. Adicionar **MCB (Multiple Comparisons with the Best — Koning et al., 2005)** sobre ranks de Friedman/Nemenyi de `MASE` por série *(citado nas leituras do Esqueleto, mas esquecido na Seção 6 original)*;
     2. Formalizar o **MCS (`bankai-fast-mcs`, Barde 2025)** com reamostragem cross-sectional ($b=1$ / *cluster bootstrap* por grupo, **nunca** *block bootstrap* dependente da ordem de `unique_id`!) e temporal apenas em eixos longos alinhados;
     3. Remover Diebold–Mariano/HLN série-a-série em horizontes curtos ($h \le 18$).
-- [ ] **2.5 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva** em [`SESSION_LOG.md`](SESSION_LOG.md).
+- [x] **2.5 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva** em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ### 3. Quais itens do Esqueleto ela cumpre
 - **Seção 4 (Protocolo experimental):** processo isolado, aquecimento declarado dos 3 motores, métricas pontuais e intervalares completas.
 - **Tabela 2 (*"Menos memória"*, *"Acurácia equivalente"*, *"Intervalos calibrados"*) & Críticas #1, #2, #4, #6 e #8 dos revisores:** inclui referência canônica R, mede RAM física real sem dupla contagem, avalia intervalos por cobertura + MSIS e blinda a econometria em painel.
 
 ### 4. Evidência de que foi cumprida com sucesso
-- Suíte `pytest` do `bankai-auto-arima-benchmark` aprovada com testes unitários cobrindo `PSS` parser, worker R (`stepwise=TRUE`), `MSIS`, `TOST` (Hodges–Lehmann + paramétrico), `MCB` e `MCS` cross-sectional.
-- Execução containerizada de `make smoke` rodando os 3 motores (`bankai`, `statsforecast`, `R forecast`) em base sazonal completa com JSONs contendo `pss_peak_mib`, `msis_80`, `msis_95`, `tost_wilcoxon_p`, `mcb_ranks` e entrada gravada em [`SESSION_LOG.md`](SESSION_LOG.md).
+- **Commits (branch `claude/ecstatic-hawking-t8hzmd`):** [`5c73ac6`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/5c73ac6) (2.1 worker R), [`77fad0e`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/77fad0e) (2.2 perfis pareados), [`a58bbf9`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/a58bbf9) (2.3 `PSS`/cgroup), [`81ef6fb`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/81ef6fb) (2.4 métricas e inferência), [`1f27bd7`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/1f27bd7) (smoke local) e [`6a746b7`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/6a746b7) (smoke containerizado no CI).
+- **Suíte `pytest`:** **56 testes aprovados** (47 novos) cobrindo parser `PSS` e sobrecontagem de RSS (`tests/test_memory.py`, 7), worker R com `stepwise=TRUE` verificado em execução real nos 3 modos (`tests/test_rengine.py`, 9), perfis pareados e tempos por estágio (`tests/test_engines.py`, 10) e `MSIS`, `OWA`/`Naive2` (validado contra a implementação R de referência da M4, `rtol=1e-10`), `TOST` (Hodges–Lehmann + paramétrico), `MCB` e `MCS` cross-sectional (`tests/test_metrics_inference.py`, 21). Jobs `test` e `container` aprovados no CI: [run `50546139432`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/actions/runs/50546139432).
+- **Execução containerizada do smoke (job `container` do GitHub Actions, [run `50546139432`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/actions/runs/50546139432), imagem `linux/amd64` com R 4.2.2 + `forecast 8.20`):** 9 perfis (`bankai`, `statsforecast` e `R forecast` × `exact`/`approx`/`auto`) na base sazonal completa `TourismSmall` (89 séries, `m=12`, 2 threads), validada por `scripts/check_smoke_evidence.py` (`OK: 9 trials, engines ['bankai', 'r', 'statsforecast'], evidence fields present`). JSONs com `pss_peak_mib`, `msis_80`, `msis_95`; `inference.json` com `tost_wilcoxon_p`, `mcb_ranks` e `MCS` com `block_length = 1`.
+  - *Nota de substituição:* a base do smoke passou de `M3 Monthly` para `TourismSmall` porque o `zenodo.org` (fonte do M3 no `datasetsforecast`) não é acessível no ambiente da sessão; `TourismSmall` é igualmente uma base sazonal completa.
+- **Números do smoke containerizado (`exact`, 2 threads, 89 séries):**
+
+  | Perfil | Tempo (s) | `PSS` (MiB) | Soma RSS (MiB) | `MASE` | `MSIS` 80 | `MSIS` 95 | Cob. 80 | Cob. 95 |
+  | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | `bankai_exact` | 0,035 | 85,5 | 113,2 | 1,1154 | 5,258 | 8,414 | 79,5% | 92,6% |
+  | `sf_exact` | 8,668 | 232,4 | 551,5 | 1,2204 | 5,493 | 8,175 | 81,6% | 93,4% |
+  | `r_exact` | 2,512 | 394,8 | 611,9 | 1,2244 | 5,463 | 8,018 | 82,6% | 94,5% |
+
+  `MCB` (Friedman `p = 0,83`): os 9 perfis ficam no grupo do melhor e todos permanecem no `MCS` (`alpha = 0,10`). `TOST` Wilcoxon sobre $\Delta\text{MASE}$ com margem provisória `±0,05`: `bankai_exact` vs `sf_exact` `p = 0,0506` e vs `r_exact` `p = 0,0908` (Hodges–Lehmann `0,0000` nos dois; `N = 89` é insuficiente para fechar a equivalência a 5%); `sf_exact` vs `r_exact` `p = 3,9e-09`. Tempos do `bankai` abaixo de 1 s: speedups marcados com `*` e fora de qualquer faixa publicável.
+- **Sobrecontagem da soma de RSS medida:** `2,4×` no `statsforecast` com 2 workers (`551,5 / 232,4 MiB`) e `3,44×` com 4 workers (`858,0 / 249,5 MiB`, execução local), confirmando o Furo #11.
+- Artefatos locais em [`verification/smoke-etapa2-local/`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/tree/claude/ecstatic-hawking-t8hzmd/verification/smoke-etapa2-local) e entrada gravada em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ---
 
@@ -135,6 +149,11 @@ Atualizar a infraestrutura do repositório `bankai-auto-arima-benchmark` substit
 Executar os dois experimentos fundacionais que **definem a narrativa científica do artigo antes da campanha em escala ou da escrita**: (1) paridade de ordem fixa e auditoria tripla contra o R canônico, e (2) ablação fatorial decompondo o speedup em *runtime*, *paralelismo* e *algoritmo (CSS + `nmodels`)* — seguidos do reenquadramento honesto da tese e do pré-registro formal.
 
 ### 2. Quais itens precisam ser feitos para alcançar
+- [ ] **3.0 — Pré-requisitos descobertos na Etapa 2 (ver Registro Vivo, `19/12/2026`):**
+  - Fazer merge da branch `claude/ecstatic-hawking-t8hzmd` do `bankai-auto-arima-benchmark` na `main`.
+  - Publicar no PyPI uma versão do `bankai-auto-arima` contendo o commit `9377034` (regra `n > 150 || m > 12`, *first-improvement* e API `ARIMA` de ordem fixa) e atualizar o pin do benchmark (hoje `==0.2.0a6`, que ainda usa a regra antiga em `bankai_auto` e **não tem** a API de ordem fixa exigida pelo item `3.1`).
+  - Fixar na imagem Docker a mesma versão do oráculo da Etapa 1 (R `forecast 9.1.0`); a imagem atual instala `forecast 8.20` (Debian bookworm) e o ambiente local `8.21.1`.
+  - Reexecutar o smoke em `M3 Monthly` em ambiente com acesso ao `zenodo.org`.
 - [ ] **3.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furos #02, #09 e #10]` Paridade de Ordem Fixa e Auditoria Tripla (`R` × `statsforecast` × `bankai`):**
   - Rodar grade de ordens fixadas `(p,d,q)(P,D,Q)_m` (com e sem constante/drift, `CSS-ML` e `ML` puro) em séries reais de M1, M3, M4, Tourism e VN1, medindo $|\Delta \log L|$, $|\Delta \text{AICc}|$, $|\Delta \hat{y}_{t+h}|$ e $|\Delta \text{IC}_{95\%}|$.
   - Confirmar diretamente no R `forecast::auto.arima` o comportamento nas séries onde `statsforecast` exibe os 3 bugs de tradução (`Y49`/`Y168` em `M3-Yearly`, `Y172` em `maInvert`, `vic-hol` em `TourismSmall`), consolidando a auditoria metodológica da baseline Python.
@@ -142,7 +161,7 @@ Executar os dois experimentos fundacionais que **definem a narrativa científica
   - Em subconjunto estratificado (`M3` completas + `M4 Monthly 5k` + `M5 1k` + `VN1 1k`):
     - **Fator Runtime (1 core vs 1 core, `approximation=False`):** `R` vs `statsforecast` (Numba) vs `bankai` (Rust).
     - **Fator Algoritmo (`approximation=False` vs `True` vs `Auto`):** ganho de tempo e efeito em `MASE`/`MSIS` nos 3 motores (isolando também o ganho de acurácia do refit MLE top-3 do `bankai` vs top-1 do `statsforecast`).
-    - **Fator Arquitetura Paralela (`1 → 32 cores`):** Rayon zero-copy vs `multiprocessing` Python vs `mclapply` R.
+    - **Fator Arquitetura Paralela (`1 → 32 cores`):** Rayon zero-copy vs `multiprocessing` Python vs `mclapply` R. **`[TODO — requer conta AWS]`** *(a curva até 32 núcleos físicos depende da `c7a.8xlarge`; localmente só é possível o trecho `1 → 4` cores)*.
     - **Fronteira de Pareto Tempo × `MASE`:** variando `nmodels ∈ {10, 20, 40, 60, 94}` com CSS ligado/desligado nos 3 motores.
 - [ ] **3.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furos #01, #04, #05 e #13]` Reenquadramento Honesto da Tese e Pré-Registro Escalonado (`PREREGISTRATION.md`):**
   - *Substituindo o antigo número de capa único ("~10× pelo núcleo nativo")*, fixar em `decisions/01-posicionamento-pos-ablacao.md` os **dois números separados** que irão ao Resumo: (a) speedup e economia física de RAM (`PSS`) em **igualdade algorítmica estrita**, e (b) speedup combinado com CSS + refit MLE top-3 frente ao default `False` do wrapper Python.
@@ -169,7 +188,7 @@ Executar os dois experimentos fundacionais que **definem a narrativa científica
 **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #16]`** Substituir a cláusula frágil do Esqueleto (*"escolher uma pergunta que mude de resposta; se não mudar, reduzir a 1 parágrafo"*, que deixaria o artigo vulnerável a rejeição por falta de utilidade prática no IJF) por um **piloto decisório curto entre dois desenhos concretos**, executando de forma completa aquele em que o ganho computacional comprovadamente melhora a decisão ou acurácia de previsão sob orçamento fixo.
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **4.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #16]` Piloto Decisório Rápido (máx. 2–3 horas de máquina):**
+- [ ] **4.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #16]` Piloto Decisório Rápido (máx. 2–3 horas de máquina):** *(o Candidato B com 42.840 nós e a execução completa do `4.2` em escala são `[TODO — requer conta AWS]`; o piloto em subamostra roda localmente)*
   - *Candidato A (Origem Móvel + Estabilidade de Seleção — Tashman, 2000):* sob orçamento idêntico de tempo de máquina $B$ (o tempo de $K=1$ origem fixa no `statsforecast` em `M4 Monthly` e `VN1`), o `bankai` roda $K \in \{10, 12\}$ origens móveis; medir a queda na variância/instabilidade do conjunto vencedor do MCS (`bankai-fast-mcs`) em janela de avaliação independente.
   - *Candidato B (Hierarquia Completa M5 — 42.840 séries em 12 níveis):* sob orçamento idêntico de tempo e RAM, comparar estimação direta + reconciliação bottom-up/MinT nos 42.840 nós com `bankai` contra o ajuste restrito aos níveis agregados + desagregação top-down que cabe no mesmo orçamento com `statsforecast`.
 - [ ] **4.2 — Execução Completa do Caso Vencedor:**
@@ -224,10 +243,10 @@ Executar os dois experimentos fundacionais que **definem a narrativa científica
 Executar a **campanha científica definitiva** exclusivamente na tag estável congelada na Etapa 5, aplicando o protocolo pré-registrado da Etapa 3 (memória física `PSS`, repetições escalonadas, `MASE`+`MCB`+`MSIS`+`MCS`, inclusão de `R` e `statsforecast` exato/aproximado), segunda arquitetura ARM64, casos de borda, exportação 100% automatizada de `.tex`/`.pdf` e arquivamento com DOI no Zenodo.
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **6.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furos #03, #04, #05, #06, #11, #12 e #13]` Campanha Principal Blindada em `c7a.8xlarge` (32 cores AMD EPYC, SMT off):**
+- [ ] **6.1 — `[TODO — requer conta AWS]` `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furos #03, #04, #05, #06, #11, #12 e #13]` Campanha Principal Blindada em `c7a.8xlarge` (32 cores AMD EPYC, SMT off):**
   - Rodar todas as bases completas (`M1` Y/Q/M, `M3` Y/Q/M, `Tourism` S/L, `M4` Q/M, `M5 Full` 30.490 séries e `VN1 Full` 15.053 séries — retirando recortes `1k` do agregado principal).
   - Aplicar as **repetições escalonadas pré-registradas** (5 repetições em `< 5 min`, 3 repetições com timeout de 4h em multi-hora, reportando mediana e IQR), coletando **`PSS` (`smaps_rollup`) / `cgroup memory.peak`**, `MASE`, métricas nativas, cobertura/largura/`MSIS` (80% e 95%), `TOST` (Hodges–Lehmann + paramétrico), `MCB` e `MCS` nos motores `bankai`, `statsforecast` (exato e aproximado) e `R forecast`.
-- [ ] **6.2 — Escala de Núcleos, Casos de Borda, 2ª Arquitetura ARM64 e Custo Financeiro:**
+- [ ] **6.2 — Escala de Núcleos, Casos de Borda, 2ª Arquitetura ARM64 e Custo Financeiro:** *(curva `[1..32]` cores, Graviton `c7g` e custo em USD são `[TODO — requer conta AWS]`; a bateria de casos de borda e o subconjunto em Apple Silicon rodam sem AWS)*
   - Reexecutar curva `[1, 2, 4, 8, 16, 32]` cores na release estável.
   - Rodar subconjunto de generalização em **ARM64** (Apple Silicon 8 cores + AWS Graviton `c7g`).
   - Executar bateria dedicada de **casos de borda** ($n \in [1, 10]$, séries constantes, degraus, zeros intermitentes extremos, outliers e `NaN`s nas pontas/interior), reportando taxa de falha nos 3 motores.
@@ -333,4 +352,5 @@ Para consulta rápida, todos os **17 furos** catalogados em `docs/Catalogo de Fu
 | Data | Origem da Mudança | Premissa Antiga | Nova Diretriz Adotada no Plano |
 | :--- | :--- | :--- | :--- |
 | `18/12/2026` | Benchmark justo nas 8 bases leves (`a5b7961`) | O `bankai` teria `sMAPE`/`MASE` sistematicamente pior em 10/13 bases e erro próprio no `M3-Yearly`. | Em igualdade de `approximation`, o `bankai` vence em `MASE` em 6/8 bases leves; divergências em `M3-Yearly`/`TourismSmall` decorrem de 3 bugs de tradução no `statsforecast/arima.py` + default `approximation=False` no wrapper Python. |
+| `19/12/2026` | Execução da Etapa 2 (`bankai-auto-arima-benchmark@5c73ac6..6a746b7`) | (a) O benchmark já estaria na versão do `bankai` com as correções da Etapa 1; (b) a imagem teria o mesmo R do oráculo; (c) os 3 motores seriam igualmente reprodutíveis entre máquinas; (d) todas as etapas avançariam com AWS disponível. | (a) O pin do benchmark segue em `0.2.0a6` (sem `9377034`): criado o item **3.0** exigindo release + bump antes da paridade de ordem fixa. (b) Imagem Debian traz R 4.2.2 + `forecast 8.20` contra `forecast 9.1.0` do oráculo: fixar versão no item **3.0**. (c) `statsforecast` **não** é bit-reprodutível entre CPUs (`MASE` `1,2178` local vs `1,2204` no runner do CI em `TourismSmall`), enquanto `bankai` e R deram valores idênticos até a 4ª casa decimal: reportar na Seção 4 e sempre comparar acurácia na mesma máquina. (d) Itens que exigem conta AWS viram `[TODO — requer conta AWS]` (Regra 7) e não bloqueiam os demais. |
 | `19/12/2026` | Auditoria Red-Team & Catálogo de 17 Substituições (`ed284b5`) | Lançar `v1.0.0` e MkDocs na Fase 1 *antes* de rodar o R e a Ablação; usar soma de `RSS`, TOST em `sMAPE` nas 13 bases, 5 repetições em runs de 3h e reconstruir horas passadas de memória. | Incorporadas e etiquetadas as **17 melhorias sobre a proposta original** (`[MELHORIA — Furo #01..#17]`), incluindo reordenação das etapas, `PSS`/cgroup, `MASE`+`MCB`+`MSIS`, piloto da Seção 8 e criação imediata de `SESSION_LOG.md` prospectivo. |
