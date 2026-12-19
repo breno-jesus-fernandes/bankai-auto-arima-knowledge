@@ -95,7 +95,7 @@ Resolver as 4 dívidas ocultas identificadas na auditoria do código Rust/PyO3 (
 ---
 
 ## Etapa 2 — Motor R Canônico, Memória Física (`PSS`) e Métricas Estatísticas Blindadas
-**Status:** `CONCLUÍDA` (19/12/2026) · **Repositório:** `bankai-auto-arima-benchmark` · **Branch:** [`claude/ecstatic-hawking-t8hzmd`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/tree/claude/ecstatic-hawking-t8hzmd) *(aguardando merge na `main`)*
+**Status:** `CONCLUÍDA` (19/12/2026) · **Repositório:** `bankai-auto-arima-benchmark` · **Merge na `main`:** [`3ce968b`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/3ce968b) via [PR #1](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/pull/1)
 
 ### 1. Atividade a ser cumprida
 Atualizar a infraestrutura do repositório `bankai-auto-arima-benchmark` substituindo as medições e testes vulneráveis da proposta original por alternativas blindadas contra pareceristas de sistemas e de econometria: paralelismo correto no R `forecast::auto.arima`, medição física real de memória no Linux (`PSS` / `cgroup`) e inferência formal em painel (`MASE`, `MSIS`, `TOST` robusto, `MCB` e `MCS` cross-sectional).
@@ -138,19 +138,19 @@ Atualizar a infraestrutura do repositório `bankai-auto-arima-benchmark` substit
 
   `MCB` (Friedman `p = 0,83`): os 9 perfis ficam no grupo do melhor e todos permanecem no `MCS` (`alpha = 0,10`). `TOST` Wilcoxon sobre $\Delta\text{MASE}$ com margem provisória `±0,05`: `bankai_exact` vs `sf_exact` `p = 0,0506` e vs `r_exact` `p = 0,0908` (Hodges–Lehmann `0,0000` nos dois; `N = 89` é insuficiente para fechar a equivalência a 5%); `sf_exact` vs `r_exact` `p = 3,9e-09`. Tempos do `bankai` abaixo de 1 s: speedups marcados com `*` e fora de qualquer faixa publicável.
 - **Sobrecontagem da soma de RSS medida:** `2,4×` no `statsforecast` com 2 workers (`551,5 / 232,4 MiB`) e `3,44×` com 4 workers (`858,0 / 249,5 MiB`, execução local), confirmando o Furo #11.
-- Artefatos locais em [`verification/smoke-etapa2-local/`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/tree/claude/ecstatic-hawking-t8hzmd/verification/smoke-etapa2-local) e entrada gravada em [`SESSION_LOG.md`](SESSION_LOG.md).
+- Artefatos locais em [`verification/smoke-etapa2-local/`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/tree/main/verification/smoke-etapa2-local) e entrada gravada em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ---
 
 ## Etapa 3 — Ablação Fatorial, Paridade contra o R e Pré-Registro Científico
-**Status:** `PENDENTE` · **Repositórios:** `bankai-auto-arima-benchmark` e `bankai-auto-arima-knowledge`
+**Status:** `PRÓXIMA` · **Repositórios:** `bankai-auto-arima-benchmark` e `bankai-auto-arima-knowledge`
 
 ### 1. Atividade a ser cumprida
 Executar os dois experimentos fundacionais que **definem a narrativa científica do artigo antes da campanha em escala ou da escrita**: (1) paridade de ordem fixa e auditoria tripla contra o R canônico, e (2) ablação fatorial decompondo o speedup em *runtime*, *paralelismo* e *algoritmo (CSS + `nmodels`)* — seguidos do reenquadramento honesto da tese e do pré-registro formal.
 
 ### 2. Quais itens precisam ser feitos para alcançar
 - [ ] **3.0 — Pré-requisitos descobertos na Etapa 2 (ver Registro Vivo, `19/12/2026`):**
-  - Fazer merge da branch `claude/ecstatic-hawking-t8hzmd` do `bankai-auto-arima-benchmark` na `main`.
+  - ~~Fazer merge da branch `claude/ecstatic-hawking-t8hzmd` do `bankai-auto-arima-benchmark` na `main`.~~ **Feito em `19/12/2026`:** [`3ce968b`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/3ce968b) ([PR #1](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/pull/1)).
   - Publicar no PyPI uma versão do `bankai-auto-arima` contendo o commit `9377034` (regra `n > 150 || m > 12`, *first-improvement* e API `ARIMA` de ordem fixa) e atualizar o pin do benchmark (hoje `==0.2.0a6`, que ainda usa a regra antiga em `bankai_auto` e **não tem** a API de ordem fixa exigida pelo item `3.1`).
   - Fixar na imagem Docker a mesma versão do oráculo da Etapa 1 (R `forecast 9.1.0`); a imagem atual instala `forecast 8.20` (Debian bookworm) e o ambiente local `8.21.1`.
   - Reexecutar o smoke em `M3 Monthly` em ambiente com acesso ao `zenodo.org`.
