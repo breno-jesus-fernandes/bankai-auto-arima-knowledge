@@ -1,6 +1,6 @@
 # Plano Mestre Vivo — Ecossistema `bankai-auto-arima` (Biblioteca, Benchmark e Artigos)
 
-> **Status Global:** `Em Execução` · **Última atualização:** `20/12/2026` (Etapa 2 concluída; item 3.0 com 3 de 4 pré-requisitos feitos)  
+> **Status Global:** `Em Execução` · **Última atualização:** `20/12/2026` (Etapa 2 concluída; item 3.0 com 4 de 5 pré-requisitos feitos)  
 > **Próxima Etapa Ativa:** **[Etapa 3 — Ablação Fatorial, Paridade contra o R e Pré-Registro Científico](#etapa-3--ablação-fatorial-paridade-contra-o-r-e-pré-registro-científico)**  
 > **Repositórios Coordenados:**
 > - **Conhecimento (Bússola):** [`breno-jesus-fernandes/bankai-auto-arima-knowledge`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-knowledge) *(privado)*
