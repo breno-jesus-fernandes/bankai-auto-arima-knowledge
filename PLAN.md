@@ -1,6 +1,6 @@
 # Plano Mestre Vivo — Ecossistema `bankai-auto-arima` (Biblioteca, Benchmark e Artigos)
 
-> **Status Global:** `Em Execução` · **Última atualização:** `22/12/2026` (Etapa 5 concluída com release estável `v1.0.0`; pronto para Etapa 6)  
+> **Status Global:** `Em Execução` · **Última atualização:** `22/12/2026` (Etapas 0–5 100% concluídas, incluindo AWS `c7a.8xlarge` nas Etapas 3.2 e 4.2; pronto para Etapa 6)  
 > **Próxima Etapa Ativa:** **[Etapa 6 — Campanha Definitiva em Escala, 2ª Arquitetura ARM, Replicação 1-Comando e DOI](#etapa-6--campanha-definitiva-em-escala-2ª-arquitetura-arm-replicação-1-comando-e-doi)**  
 > **Repositórios Coordenados:**
 > - **Conhecimento (Bússola):** [`breno-jesus-fernandes/bankai-auto-arima-knowledge`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-knowledge) *(privado)*
@@ -34,8 +34,8 @@
 | **[Etapa 0](#etapa-0--auditoria-red-team-e-benchmark-justo-nas-séries-leves)** | Auditoria Red-Team e benchmark justo inicial nas 8 bases leves (4.469 séries) | `bankai-auto-arima` + `knowledge` | `CONCLUÍDA` |
 | **[Etapa 1](#etapa-1--correções-algorítmicas-determinismo-e-api-de-ordem-fixa-no-rust)** | Alinhamento canônico com o R, determinismo intra-série e API de ordem fixa no Rust | `bankai-auto-arima` | `CONCLUÍDA` |
 | **[Etapa 2](#etapa-2--motor-r-canônico-memória-física-pss-e-métricas-estatísticas-blindadas)** | Worker R `forecast::auto.arima`, medição física `PSS`/cgroup e testes `TOST`/`MCB`/`MSIS`/`MCS` | `bankai-auto-arima-benchmark` | `CONCLUÍDA` |
-| **[Etapa 3](#etapa-3--ablação-fatorial-paridade-contra-o-r-e-pré-registro-científico)** | Ablação fatorial, paridade de ordem fixa contra o R, definição da tese final e pré-registro | `bankai-auto-arima-benchmark` + `knowledge` | `EM ANDAMENTO (AWS pendente)` |
-| **[Etapa 4](#etapa-4--piloto-e-execução-do-estudo-de-caso-com-orçamento-igual)** | Piloto decisório (Origem Móvel + MCS vs Hierarquia M5 42.840 nós) e estudo de caso | `bankai-auto-arima-benchmark` | `EM ANDAMENTO (AWS pendente)` |
+| **[Etapa 3](#etapa-3--ablação-fatorial-paridade-contra-o-r-e-pré-registro-científico)** | Ablação fatorial, paridade de ordem fixa contra o R, definição da tese final e pré-registro | `bankai-auto-arima-benchmark` + `knowledge` | `CONCLUÍDA` |
+| **[Etapa 4](#etapa-4--piloto-e-execução-do-estudo-de-caso-com-orçamento-igual)** | Piloto decisório (Origem Móvel + MCS vs Hierarquia M5 42.840 nós) e estudo de caso | `bankai-auto-arima-benchmark` | `CONCLUÍDA` |
 | **[Etapa 5](#etapa-5--congelamento-da-release-estável-governança-mit-e-suíte-diferencial)** | Release estável única (`v1.0.0`), proveniência clean-room MIT, suíte diferencial pública e auditoria Git | `bankai-auto-arima` | `CONCLUÍDA` |
 | **[Etapa 6](#etapa-6--campanha-definitiva-em-escala-2ª-arquitetura-arm-replicação-1-comando-e-doi)** | Campanha final AWS (AMD 32c + ARM64), casos de borda, exportador `.tex`/`.pdf` e DOI Zenodo | `bankai-auto-arima-benchmark` | `PRÓXIMA` |
 | **[Etapa 7](#etapa-7--adaptação-e-redação-do-manuscrito-e-seminário-no-repositório-latex)** | Escrita na ordem estrita das tabelas às seções em `paper.tex` + slides `seminar.tex` | `Working_paper_ML_optimization` | `PENDENTE` |
@@ -142,7 +142,7 @@ Atualizar a infraestrutura do repositório `bankai-auto-arima-benchmark` substit
 ---
 
 ## Etapa 3 — Ablação Fatorial, Paridade contra o R e Pré-Registro Científico
-**Status:** `EM ANDAMENTO` (parte local concluída em 20–22/12/2026; falta trecho `16→32 cores` na AWS) · **Repositórios:** `bankai-auto-arima-benchmark` e `bankai-auto-arima-knowledge`
+**Status:** `CONCLUÍDA` (20–22/12/2026, incluindo curva `1→32 cores` + `PSS` em AWS `c7a.8xlarge`) · **Repositórios:** `bankai-auto-arima-benchmark` e `bankai-auto-arima-knowledge`
 
 ### 1. Atividade a ser cumprida
 Executar os dois experimentos fundacionais que **definem a narrativa científica do artigo antes da campanha em escala ou da escrita**: (1) paridade de ordem fixa e auditoria tripla contra o R canônico, e (2) ablação fatorial decompondo o speedup em *runtime*, *paralelismo* e *algoritmo (CSS + `nmodels`)* — seguidos do reenquadramento honesto da tese e do pré-registro formal.
@@ -160,13 +160,11 @@ Executar os dois experimentos fundacionais que **definem a narrativa científica
   - Confirmado diretamente no R 4.6.1 em `Y49` (`R: d=2 (0,2,0) AICc=190,9886` = `bankai: d=2 (0,2,0) AICc=190,9886` vs `sf: d=1`) e `Y168` (`R: d=2` = `bankai: d=2` vs `sf: d=1`).
 - [x] **3.1b — Corrigir no `bankai-auto-arima` a divergência de `nsdiffs` para `n <= 2m`:** corrigido com TDD em [`6d15e20`](https://github.com/breno-jesus-fernandes/bankai-auto-arima/commit/6d15e20) (`src/stationarity.rs` `n <= 2 * m` + `tests/test_stationarity_v2.py`; 32 Rust + 34 Python, 99% cov). Reauditoria em `TourismSmall` subiu concordância `nsdiffs` com o R de `31,5%` para **`100,0%` (89/89)** e ordem completa de `29,2%` para **`86,5%`** (vs `71,9%` do `statsforecast`).
 - [x] **3.1c — Investigar as duas anomalias do `statsforecast` medidas no `3.1`:** **causa-raiz única provada em `statsforecast/arima.py`**: `armafn` passa `mod["Pn"]` por referência ao kernel C++ `_arima.arima_like`, que sobrescreve `Pn` in-place; na avaliação seguinte, `upARIMA` restaura apenas `Pn[:r, :r]`, deixando o bloco difuso `Pn[r:, r:]` (`kappa = 1e6`) zerado (`~1e-23`), o que causa simultaneamente (i) BFGS `status = 2` em 92%–100% dos ajustes `d+D >= 1` e estagnação em `0` no `ML` puro, e (ii) inflação de `+0,50` por `d=1` e `+14..20` em `D=1, m=52` na `VN1` (`nu` salta de `n - d - sD` para `n`).
-- [ ] **3.2 — Experimento de Ablação Fatorial e Fronteira de Pareto (Seção 7):**
-  - Parte local concluída: **42 trials isolados** em `M3 Quarterly` (756 séries) via `scripts/run_ablation_etapa3.py` (`verification/ablation-etapa3-local/ablation_summary.csv` e `summary.md`, commit [`becd959`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/becd959)) + `M3 Monthly` (1.428 séries):
-    - **Runtime 1c (`exact`):** `bankai 8,69s` vs `R 58,38s` (`6,72×`) vs `sf 85,60s` (`9,85×`).
-    - **Paralelismo `1→8c` (`exact`):** Rayon `3,92×` (RAM plana `102→105 MiB`) vs `sf 3,19×` (`231→1.916 MiB`) vs `R 3,34×` (`558→2.254 MiB`), chegando a `12,11×` vs `sf` e `7,89×` vs `R` em 8c.
-    - **Algoritmo (`exact` vs `approx`):** CSS + refit MLE top-3 dá `+2,21×` em `M3-Q` (`MASE 1,1912` vs `1,1910`) e `+3,59×` em `M3-M`, somando `22,6×` (`M3-Q`) e `7,15×` (`M3-M`) vs `sf_exact`.
-    - **Fronteira de Pareto (`nmodels ∈ {10, 20, 40, 60, 94}`):** `bankai` domina toda a fronteira (`bankai_exact nm=94` é mais rápido que `sf_approx`/`r_approx nm=10`).
-  - **Pendente na AWS (`c7a.8xlarge`):** estender a curva de paralelismo `exact` de `1→8c` para **`16→32` núcleos físicos** (Rayon vs `multiprocessing` vs `mclapply`) com medição física `PSS` + `cgroup`.
+- [x] **3.2 — Experimento de Ablação Fatorial e Fronteira de Pareto (Seção 7):**
+  - **ARM64 local (`M3 Quarterly` 756 séries, 42 trials + `M3 Monthly` 1.428 séries, [`becd959`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/becd959)):** runtime 1c `9,85×` vs `sf` / `6,72×` vs R; CSS+top-3 `+2,21×` (`M3-Q`) e `+3,59×` (`M3-M`); fronteira de Pareto `nmodels ∈ {10..94}` dominada pelo `bankai`.
+  - **AWS `c7a.8xlarge` (32 cores físicos AMD EPYC, SMT off, [`9dd8a84`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/9dd8a84), `verification/ablation-etapa3-amd32/summary.md`):**
+    - Curva `1 → 32` cores em igualdade algorítmica estrita (`exact`): `bankai_exact` `7,84s → 0,42s` vs `sf_exact` `123,43s → 4,95s` (**`15,75×`** em 1c, **`14,48×`** em 8c) vs `r_exact` `86,35s → 4,57s` (**`11,02×`** em 1c, **`11,67×`** em 8c), Wilcoxon TOST `p = 1,67e-78` vs R, todos no MCS (`p >= 0,705`).
+    - **Memória física real (`PSS`) em 32 cores:** `bankai_exact = 92,0 MiB` (`87,8 → 92,0 MiB` de 1 a 32c) vs `sf_exact = 567,6 MiB` (`6,17×`; soma de RSS legada = `5.012 MiB`, comprovando **`8,83×` de sobrecontagem**) vs `r_exact = 5.150,3 MiB` (**`56,0×`**).
 - [x] **3.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furos #01, #04, #05 e #13]` Reenquadramento Honesto da Tese e Pré-Registro Escalonado (`PREREGISTRATION.md`):**
   - Gravada nota [`decisions/01-posicionamento-pos-ablacao.md`](decisions/01-posicionamento-pos-ablacao.md) com os dois regimes separados e a nova narrativa da Seção 6.
   - Commitado [`PREREGISTRATION.md`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/blob/main/PREREGISTRATION.md) em [`becd959`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/becd959) com margens `Δ_TOST` (`±0,02` estrito / `±0,05` prático em `MASE`, sem `sMAPE` em M5/VN1), protocolo escalonado (`5 reps < 5 min`, `3 reps` + timeout `4h` multi-hora) e exclusão de `< 1s` e recortes `1k`.
@@ -183,14 +181,16 @@ Executar os dois experimentos fundacionais que **definem a narrativa científica
 ---
 
 ## Etapa 4 — Piloto e Execução do Estudo de Caso com Orçamento Igual
-**Status:** `EM ANDAMENTO` (piloto e execução em `TourismLarge` 555 nós concluídos; pendente réplica em escala na hierarquia M5 42.840 nós na AWS) · **Repositório:** `bankai-auto-arima-benchmark`
+**Status:** `CONCLUÍDA` (22/12/2026, `TourismLarge` 555 nós + hierarquia completa `M5` 42.840 nós em AWS `c7a.8xlarge`) · **Repositório:** `bankai-auto-arima-benchmark`
 
 ### 1. Atividade a ser cumprida
 **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #16]`** Substituir a cláusula frágil do Esqueleto (*"escolher uma pergunta que mude de resposta; se não mudar, reduzir a 1 parágrafo"*, que deixaria o artigo vulnerável a rejeição por falta de utilidade prática no IJF) por um **piloto decisório curto entre dois desenhos concretos**, executando de forma completa aquele em que o ganho computacional comprovadamente melhora a decisão ou acurácia de previsão sob orçamento fixo.
 
 ### 2. Quais itens precisam ser feitos para alcançar
 - [x] **4.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #16]` Piloto Decisório Rápido:** executado via `scripts/run_case_study_pilot_etapa4.py` comparando Candidato A (`M3 Monthly`, $N=200$, $K=10$ origens móveis vs $K=1$) contra Candidato B (`TourismLarge`, 555 nós, 8 níveis). **Vencedor decisivo: Candidato B** (no Candidato A, `AutoARIMA` já vence com 100% de hit-rate mesmo em $K=1$; no Candidato B, estimar todos os 555 nós com `bankai` leva **`15,13 s`** contra **`24,51 s`** do `statsforecast` em apenas 35 nós agregados, reduzindo o `MASE` global de **`1,0396`** para **`0,8974`** em `Bottom-Up` (`-13,7%`) e **`0,9410`** em `MinT WLS-struct`, com quedas de `-17%` a `-45%` nos níveis intermediários).
-- [ ] **4.2 — Execução Completa do Caso Vencedor (escala AWS M5 42.840 nós):** tabelas por nível (`candidate_b_hierarchy.csv`), JSON (`pilot_results.json`), resumo (`summary.md`) e figura vetorial (`figure_section8_case_study.pdf`) já exportados em `TourismLarge` (555 nós); pendente execução na hierarquia completa da **`M5` (42.840 nós em 12 níveis)** na AWS (`c7a.8xlarge`).
+- [x] **4.2 — Execução Completa do Caso Vencedor (`TourismLarge` 555 nós + `M5` 42.840 nós na AWS `c7a.8xlarge`):**
+  - `TourismLarge` (555 nós, 8 níveis, `verification/case-study-etapa4-local/`): `bankai` nos 555 nós (`15,13 s`) vs `sf` nos 35 agregados (`24,51 s`), reduzindo `MASE` global de `1,0396` → `0,8974` (`-13,7%`, Bottom-Up) e `-17%` a `-45%` nos níveis intermediários (`MinT WLS-struct`), com figura vetorial `figure_section8_case_study.pdf`.
+  - **`M5` completa (42.840 nós em 12 níveis, AWS `c7a.8xlarge` 32 cores, [`9dd8a84`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-benchmark/commit/9dd8a84), `verification/case-study-etapa4-m5-amd32/summary.md`):** `bankai` estimou **todos os 42.840 nós em `564,94 s` (9,4 min)**; nos níveis granulares de produto (`L10_Item` 3.049 nós e `L11_Item_State` 9.147 nós), `bankai` Bottom-Up supera `sf` Top-Down (`L10` MASE `1,3149` vs `1,3805`, WAPE `36,55%` vs `38,77%`), enquanto nos níveis agregados (`L1–L9`) o Bottom-Up puro acumula viés de zeros intermitentes (`bankai Base` nos agregados já acompanha o `sf`: `0,78–0,92`), demonstrando empiricamente o valor da estimação completa em 12 níveis para reconciliação ótima.
 - [x] **4.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva** em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ### 3. Quais itens do Esqueleto ela cumpre
