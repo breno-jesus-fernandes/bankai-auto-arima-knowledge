@@ -1,7 +1,7 @@
 # Plano Mestre Vivo — Ecossistema `bankai-auto-arima` (Biblioteca, Benchmark e Artigos)
 
-> **Status Global:** `Em Execução` · **Última atualização:** `22/12/2026` (Etapa 3 concluída — parte local; avançando para Etapa 4)  
-> **Próxima Etapa Ativa:** **[Etapa 4 — Piloto e Execução do Estudo de Caso com Orçamento Igual](#etapa-4--piloto-e-execução-do-estudo-de-caso-com-orçamento-igual)**  
+> **Status Global:** `Em Execução` · **Última atualização:** `22/12/2026` (Etapa 4 concluída — parte local; avançando para Etapa 5)  
+> **Próxima Etapa Ativa:** **[Etapa 5 — Congelamento da Release Estável, Governança MIT e Suíte Diferencial](#etapa-5--congelamento-da-release-estável-governança-mit-e-suíte-diferencial)**  
 > **Repositórios Coordenados:**
 > - **Conhecimento (Bússola):** [`breno-jesus-fernandes/bankai-auto-arima-knowledge`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-knowledge) *(privado)*
 > - **Biblioteca:** [`breno-jesus-fernandes/bankai-auto-arima`](https://github.com/breno-jesus-fernandes/bankai-auto-arima)
@@ -36,8 +36,8 @@
 | **[Etapa 1](#etapa-1--correções-algorítmicas-determinismo-e-api-de-ordem-fixa-no-rust)** | Alinhamento canônico com o R, determinismo intra-série e API de ordem fixa no Rust | `bankai-auto-arima` | `CONCLUÍDA` |
 | **[Etapa 2](#etapa-2--motor-r-canônico-memória-física-pss-e-métricas-estatísticas-blindadas)** | Worker R `forecast::auto.arima`, medição física `PSS`/cgroup e testes `TOST`/`MCB`/`MSIS`/`MCS` | `bankai-auto-arima-benchmark` | `CONCLUÍDA` |
 | **[Etapa 3](#etapa-3--ablação-fatorial-paridade-contra-o-r-e-pré-registro-científico)** | Ablação fatorial, paridade de ordem fixa contra o R, definição da tese final e pré-registro | `bankai-auto-arima-benchmark` + `knowledge` | `CONCLUÍDA (parte local)` |
-| **[Etapa 4](#etapa-4--piloto-e-execução-do-estudo-de-caso-com-orçamento-igual)** | Piloto decisório (Origem Móvel + MCS vs Hierarquia M5 42.840 nós) e estudo de caso | `bankai-auto-arima-benchmark` | `PRÓXIMA` |
-| **[Etapa 5](#etapa-5--congelamento-da-release-estável-governança-mit-e-suíte-diferencial)** | Release estável única, proveniência clean-room MIT, suíte diferencial pública e auditoria Git | `bankai-auto-arima` | `PENDENTE` |
+| **[Etapa 4](#etapa-4--piloto-e-execução-do-estudo-de-caso-com-orçamento-igual)** | Piloto decisório (Origem Móvel + MCS vs Hierarquia M5 42.840 nós) e estudo de caso | `bankai-auto-arima-benchmark` | `CONCLUÍDA (parte local)` |
+| **[Etapa 5](#etapa-5--congelamento-da-release-estável-governança-mit-e-suíte-diferencial)** | Release estável única, proveniência clean-room MIT, suíte diferencial pública e auditoria Git | `bankai-auto-arima` | `PRÓXIMA` |
 | **[Etapa 6](#etapa-6--campanha-definitiva-em-escala-2ª-arquitetura-arm-replicação-1-comando-e-doi)** | Campanha final AWS (AMD 32c + ARM64), casos de borda, exportador `.tex`/`.pdf` e DOI Zenodo | `bankai-auto-arima-benchmark` | `PENDENTE` |
 | **[Etapa 7](#etapa-7--adaptação-e-redação-do-manuscrito-e-seminário-no-repositório-latex)** | Escrita na ordem estrita das tabelas às seções em `paper.tex` + slides `seminar.tex` | `Working_paper_ML_optimization` | `PENDENTE` |
 | **[Etapa 8](#etapa-8--estratégia-double-blind-submissão-ao-ijf-e-artigos-derivados)** | Verificação double-blind Elsevier/arXiv, submissão principal ao IJF e derivado *Foresight* | `Working_paper_ML_optimization` + `knowledge` | `PENDENTE` |
@@ -183,31 +183,28 @@ Executar os dois experimentos fundacionais que **definem a narrativa científica
 ---
 
 ## Etapa 4 — Piloto e Execução do Estudo de Caso com Orçamento Igual
-**Status:** `PRÓXIMA` · **Repositório:** `bankai-auto-arima-benchmark`
+**Status:** `CONCLUÍDA (parte local)` (22/12/2026; réplica em escala na M5 42.840 nós fica `[TODO — requer conta AWS]`) · **Repositório:** `bankai-auto-arima-benchmark`
 
 ### 1. Atividade a ser cumprida
 **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #16]`** Substituir a cláusula frágil do Esqueleto (*"escolher uma pergunta que mude de resposta; se não mudar, reduzir a 1 parágrafo"*, que deixaria o artigo vulnerável a rejeição por falta de utilidade prática no IJF) por um **piloto decisório curto entre dois desenhos concretos**, executando de forma completa aquele em que o ganho computacional comprovadamente melhora a decisão ou acurácia de previsão sob orçamento fixo.
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **4.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #16]` Piloto Decisório Rápido (máx. 2–3 horas de máquina):** *(o Candidato B com 42.840 nós e a execução completa do `4.2` em escala são `[TODO — requer conta AWS]`; o piloto em subamostra roda localmente)*
-  - *Candidato A (Origem Móvel + Estabilidade de Seleção — Tashman, 2000):* sob orçamento idêntico de tempo de máquina $B$ (o tempo de $K=1$ origem fixa no `statsforecast` em `M4 Monthly` e `VN1`), o `bankai` roda $K \in \{10, 12\}$ origens móveis; medir a queda na variância/instabilidade do conjunto vencedor do MCS (`bankai-fast-mcs`) em janela de avaliação independente.
-  - *Candidato B (Hierarquia Completa M5 — 42.840 séries em 12 níveis):* sob orçamento idêntico de tempo e RAM, comparar estimação direta + reconciliação bottom-up/MinT nos 42.840 nós com `bankai` contra o ajuste restrito aos níveis agregados + desagregação top-down que cabe no mesmo orçamento com `statsforecast`.
-- [ ] **4.2 — Execução Completa do Caso Vencedor:**
-  - Selecionar o candidato com impacto empírico mais forte, executar com isolamento de processo e exportar tabela + figura para a Seção 8.
-- [ ] **4.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva** em [`SESSION_LOG.md`](SESSION_LOG.md).
+- [x] **4.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #16]` Piloto Decisório Rápido:** executado via `scripts/run_case_study_pilot_etapa4.py` comparando Candidato A (`M3 Monthly`, $N=200$, $K=10$ origens móveis vs $K=1$) contra Candidato B (`TourismLarge`, 555 nós, 8 níveis). **Vencedor decisivo: Candidato B** (no Candidato A, `AutoARIMA` já vence com 100% de hit-rate mesmo em $K=1$; no Candidato B, estimar todos os 555 nós com `bankai` leva **`15,13 s`** contra **`24,51 s`** do `statsforecast` em apenas 35 nós agregados, reduzindo o `MASE` global de **`1,0396`** para **`0,8974`** em `Bottom-Up` (`-13,7%`) e **`0,9410`** em `MinT WLS-struct`, com quedas de `-17%` a `-45%` nos níveis intermediários). *(Réplica na hierarquia M5 42.840 nós fica `[TODO — requer conta AWS]`.)*
+- [x] **4.2 — Execução Completa do Caso Vencedor (parte local):** tabelas por nível (`candidate_b_hierarchy.csv`), JSON (`pilot_results.json`), resumo (`summary.md`) e figura vetorial (`figure_section8_case_study.pdf`) exportados em `verification/case-study-etapa4-local/`.
+- [x] **4.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva** em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ### 3. Quais itens do Esqueleto ela cumpre
 - **Seção 8 (Estudo de caso: o que o speedup compra), Tabela 2 (*"Utilidade prática"*) e Ideia Adicional (*"Reconciliação hierárquica na M5"*).**
 - **Críticas #3 (*"É engenharia. Qual é a contribuição científica?"*) e #13 (*"ARIMA é método antigo. Por que importa?"*).**
 
 ### 4. Evidência de que foi cumprida com sucesso
-- Decisão documentada em `decisions/02-estudo-de-caso-secao8.md` no `bankai-auto-arima-knowledge`.
-- CSVs brutos e figura vetorial demonstrando ganho substantivo sob orçamento computacional igual, mais registro em [`SESSION_LOG.md`](SESSION_LOG.md).
+- Decisão documentada em [`decisions/02-estudo-de-caso-secao8.md`](decisions/02-estudo-de-caso-secao8.md) no `bankai-auto-arima-knowledge`.
+- CSVs brutos e figura vetorial `figure_section8_case_study.pdf` commitados em `bankai-auto-arima-benchmark/verification/case-study-etapa4-local/`, demonstrando redução de `-13,7%` em `MASE` global sob orçamento computacional menor (`15,13 s` vs `24,51 s`), mais registro em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ---
 
 ## Etapa 5 — Congelamento da Release Estável, Governança MIT e Suíte Diferencial
-**Status:** `PENDENTE` · **Repositório:** `bankai-auto-arima`
+**Status:** `PRÓXIMA` · **Repositório:** `bankai-auto-arima`
 
 ### 1. Atividade a ser cumprida
 **`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #14]`** *No Plano Estratégico inicial, esta etapa vinha na Fase 1 (antes do R e da Ablação), criando alto risco de retrabalho.* Agora posicionada no momento correto — após toda a matemática e paridade contra o R estarem validadas nas Etapas 1–3 — promove o `bankai-auto-arima` para **versão estável única**, formaliza a proveniência *clean-room* MIT, publica a suíte diferencial reutilizável e consolida os dados auditáveis da Seção 9.
