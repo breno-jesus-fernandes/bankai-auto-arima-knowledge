@@ -1,7 +1,7 @@
 # Plano Mestre Vivo — Ecossistema `bankai-auto-arima` (Biblioteca, Benchmark e Artigos)
 
-> **Status Global:** `Em Execução` · **Última atualização:** `22/12/2026` (Etapa 4 concluída — parte local; avançando para Etapa 5)  
-> **Próxima Etapa Ativa:** **[Etapa 5 — Congelamento da Release Estável, Governança MIT e Suíte Diferencial](#etapa-5--congelamento-da-release-estável-governança-mit-e-suíte-diferencial)**  
+> **Status Global:** `Em Execução` · **Última atualização:** `22/12/2026` (Etapa 5 concluída com release estável `v1.0.0`; pronto para Etapa 6)  
+> **Próxima Etapa Ativa:** **[Etapa 6 — Campanha Definitiva em Escala, 2ª Arquitetura ARM, Replicação 1-Comando e DOI](#etapa-6--campanha-definitiva-em-escala-2ª-arquitetura-arm-replicação-1-comando-e-doi)**  
 > **Repositórios Coordenados:**
 > - **Conhecimento (Bússola):** [`breno-jesus-fernandes/bankai-auto-arima-knowledge`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-knowledge) *(privado)*
 > - **Biblioteca:** [`breno-jesus-fernandes/bankai-auto-arima`](https://github.com/breno-jesus-fernandes/bankai-auto-arima)
@@ -37,8 +37,8 @@
 | **[Etapa 2](#etapa-2--motor-r-canônico-memória-física-pss-e-métricas-estatísticas-blindadas)** | Worker R `forecast::auto.arima`, medição física `PSS`/cgroup e testes `TOST`/`MCB`/`MSIS`/`MCS` | `bankai-auto-arima-benchmark` | `CONCLUÍDA` |
 | **[Etapa 3](#etapa-3--ablação-fatorial-paridade-contra-o-r-e-pré-registro-científico)** | Ablação fatorial, paridade de ordem fixa contra o R, definição da tese final e pré-registro | `bankai-auto-arima-benchmark` + `knowledge` | `CONCLUÍDA (parte local)` |
 | **[Etapa 4](#etapa-4--piloto-e-execução-do-estudo-de-caso-com-orçamento-igual)** | Piloto decisório (Origem Móvel + MCS vs Hierarquia M5 42.840 nós) e estudo de caso | `bankai-auto-arima-benchmark` | `CONCLUÍDA (parte local)` |
-| **[Etapa 5](#etapa-5--congelamento-da-release-estável-governança-mit-e-suíte-diferencial)** | Release estável única, proveniência clean-room MIT, suíte diferencial pública e auditoria Git | `bankai-auto-arima` | `PRÓXIMA` |
-| **[Etapa 6](#etapa-6--campanha-definitiva-em-escala-2ª-arquitetura-arm-replicação-1-comando-e-doi)** | Campanha final AWS (AMD 32c + ARM64), casos de borda, exportador `.tex`/`.pdf` e DOI Zenodo | `bankai-auto-arima-benchmark` | `PENDENTE` |
+| **[Etapa 5](#etapa-5--congelamento-da-release-estável-governança-mit-e-suíte-diferencial)** | Release estável única (`v1.0.0`), proveniência clean-room MIT, suíte diferencial pública e auditoria Git | `bankai-auto-arima` | `CONCLUÍDA` |
+| **[Etapa 6](#etapa-6--campanha-definitiva-em-escala-2ª-arquitetura-arm-replicação-1-comando-e-doi)** | Campanha final AWS (AMD 32c + ARM64), casos de borda, exportador `.tex`/`.pdf` e DOI Zenodo | `bankai-auto-arima-benchmark` | `PRÓXIMA` |
 | **[Etapa 7](#etapa-7--adaptação-e-redação-do-manuscrito-e-seminário-no-repositório-latex)** | Escrita na ordem estrita das tabelas às seções em `paper.tex` + slides `seminar.tex` | `Working_paper_ML_optimization` | `PENDENTE` |
 | **[Etapa 8](#etapa-8--estratégia-double-blind-submissão-ao-ijf-e-artigos-derivados)** | Verificação double-blind Elsevier/arXiv, submissão principal ao IJF e derivado *Foresight* | `Working_paper_ML_optimization` + `knowledge` | `PENDENTE` |
 
@@ -204,38 +204,36 @@ Executar os dois experimentos fundacionais que **definem a narrativa científica
 ---
 
 ## Etapa 5 — Congelamento da Release Estável, Governança MIT e Suíte Diferencial
-**Status:** `PRÓXIMA` · **Repositório:** `bankai-auto-arima`
+**Status:** `CONCLUÍDA` (22/12/2026 · Tag `v1.0.0`, commit [`7c4993e`](https://github.com/breno-jesus-fernandes/bankai-auto-arima/commit/7c4993e)) · **Repositório:** `bankai-auto-arima`
 
 ### 1. Atividade a ser cumprida
-**`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #14]`** *No Plano Estratégico inicial, esta etapa vinha na Fase 1 (antes do R e da Ablação), criando alto risco de retrabalho.* Agora posicionada no momento correto — após toda a matemática e paridade contra o R estarem validadas nas Etapas 1–3 — promove o `bankai-auto-arima` para **versão estável única**, formaliza a proveniência *clean-room* MIT, publica a suíte diferencial reutilizável e consolida os dados auditáveis da Seção 9.
+**`[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #14]`** *No Plano Estratégico inicial, esta etapa vinha na Fase 1 (antes do R e da Ablação), criando alto risco de retrabalho.* Agora posicionada no momento correto — após toda a matemática e paridade contra o R estarem validadas nas Etapas 1–3 — promove o `bankai-auto-arima` para **versão estável única (`v1.0.0`)**, formaliza a proveniência *clean-room* MIT, publica a suíte diferencial reutilizável e consolida os dados auditáveis da Seção 9.
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **5.1 — Proveniência Limpa e Documentação de Escopo:**
-  - Criar `PROVENANCE.md` declarando a implementação *clean-room* em Rust puro a partir das formulações publicadas — Hyndman & Khandakar (2008), Gardner, Harvey & Phillips (1980, AS 154) e Cleveland et al. (1990, STL) — e o uso de `statsforecast` (Apache-2.0) e saídas numéricas apenas como oráculo diferencial (zero derivação de código GPL como R `forecast` ou `rustima`).
-  - Explicitar na documentação o que é compatível com Nixtla `StatsForecast` e o que **não é suportado** nesta versão (ex.: regressores exógenos `X`/`X_df` no motor Rust).
-- [ ] **5.2 — Maturidade Open-Source e Docs Hospedadas:**
-  - Adicionar `CONTRIBUTING.md`, `CHANGELOG.md`, `CITATION.cff`, política de manutenção e documentação hospedada (GitHub Pages / MkDocs) com cobertura verificável Rust + Python.
-- [ ] **5.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Suíte Diferencial Pública & Dados 100% Auditáveis da Seção 9 (Passado Git + Log Prospectivo):**
-  - *Na proposta original, pedia-se estimar "horas humanas e sessões" passadas a partir de 26 commits sem registro contemporâneo.* Substituir métricas retroativas subjetivas pela combinação de:
-    1. **Passado (`v0.1.0a1 → v0.2.0a6`):** script auditável extraindo de commits/PRs/tags LOC Rust/Python, contagem de testes diferenciais e **taxonomia objetiva das classes de bugs capturadas pelo oráculo diferencial** (contrastadas com os 3 bugs silenciosos da baseline manual `statsforecast`);
-    2. **Presente (`Etapas 1 → 5`):** consolidação das entradas reais registradas contemporaneamente em [`SESSION_LOG.md`](SESSION_LOG.md);
-    3. **Artefato público:** empacotamento documentado da suíte de testes diferenciais para reuso por outras implementações de ARIMA.
-- [ ] **5.4 — Publicar Release Estável Única (`v0.2.0` ou `v1.0.0`):**
-  - Atualizar classificador PyPI para `Development Status :: 5 - Production/Stable`, publicar wheels via Trusted Publishing e travar essa versão única para a Etapa 6.
+- [x] **5.1 — Proveniência Limpa e Documentação de Escopo:**
+  - Criado `PROVENANCE.md` declarando a implementação *clean-room* em Rust puro (Hyndman & Khandakar 2008, Gardner et al. 1980 AS 154, Jones 1980, Cleveland et al. 1990, Monahan 1984, Nocedal & Wright 2006) e zero derivação de código GPL.
+  - Documentados explicitamente em `README.md`, `PROVENANCE.md` e `docs/api.md` os recursos compatíveis e os **explicitamente não suportados** na `v1.0.0` (exógenos `X`/`X_df` no motor Rust e wrapper conformal `prediction_intervals`).
+- [x] **5.2 — Maturidade Open-Source e Docs Hospedadas:**
+  - Adicionados `CONTRIBUTING.md`, `CHANGELOG.md`, `CITATION.cff`, `mkdocs.yml`, `docs/{index,api,differential-suite,section9_audit}.md` e workflow `.github/workflows/docs.yml` (GitHub Pages).
+- [x] **5.3 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Suíte Diferencial Pública & Dados 100% Auditáveis da Seção 9 (Passado Git + Log Prospectivo):**
+  - Criado `scripts/extract_section9_audit.py` gerando `docs/section9_audit.csv` e `docs/section9_audit.md` diretamente do histórico Git (`v0.1.0a1 → v1.0.0`: 30 commits, `6.321` LOC Rust, `618` LOC Python, `914` LOC testes, 32 testes Rust + 34 Python com 99% de cobertura) + taxonomia objetiva de bugs capturados pelo oráculo + `SESSION_LOG.md` prospectivo.
+  - Documentada a suíte diferencial reutilizável em `docs/differential-suite.md`.
+- [x] **5.4 — Publicar Release Estável Única (`v1.0.0`):**
+  - Promovido classificador PyPI para `Development Status :: 5 - Production/Stable` em `pyproject.toml`, `Cargo.toml` e `__init__.py`; commit [`7c4993e`](https://github.com/breno-jesus-fernandes/bankai-auto-arima/commit/7c4993e) e tag [`v1.0.0`](https://github.com/breno-jesus-fernandes/bankai-auto-arima/releases/tag/v1.0.0) enviados ao GitHub (disparando CI multiplataforma, SBOM, atestações e Trusted Publishing para o PyPI).
 
 ### 3. Quais itens do Esqueleto ela cumpre
 - **Seção 3 (API compatível e não-suportados), Seção 4 (Versão única do pacote), Seção 9 (Processo de desenvolvimento com LLM + Oráculo Diferencial) e Ideia Adicional (*"Suíte diferencial como artefato"*).**
 - **Tabela 2 (*"Processo com LLM auditável"*), Críticas #9, #10 e #11 dos revisores e requisitos formais da trilha JMLR MLOSS.**
 
 ### 4. Evidência de que foi cumprida com sucesso
-- Release estável publicada no PyPI/GitHub com `cargo deny` limpo e documentação hospedada ativa.
-- `PROVENANCE.md`, `CONTRIBUTING.md`, `CITATION.cff` e `CHANGELOG.md` na `main`.
-- CSV/tabela da Seção 9 gerado por script combinando histórico Git objetivo + [`SESSION_LOG.md`](SESSION_LOG.md).
+- Commit [`7c4993e`](https://github.com/breno-jesus-fernandes/bankai-auto-arima/commit/7c4993e) e tag `v1.0.0` na `main` do `bankai-auto-arima` com `cargo test` (32 passed), `pytest --cov` (34 passed, **99% cov**), `cargo deny` limpo e `benchmarks/ci_gate.py` aprovado (`4.21x`).
+- `PROVENANCE.md`, `CONTRIBUTING.md`, `CITATION.cff`, `CHANGELOG.md`, `mkdocs.yml`, `docs/` e `.github/workflows/docs.yml` na `main`.
+- `docs/section9_audit.csv` e `docs/section9_audit.md` gerados por `scripts/extract_section9_audit.py` combinando histórico Git objetivo + [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ---
 
 ## Etapa 6 — Campanha Definitiva em Escala, 2ª Arquitetura ARM, Replicação 1-Comando e DOI
-**Status:** `PENDENTE` · **Repositório:** `bankai-auto-arima-benchmark`
+**Status:** `PRÓXIMA` · **Repositório:** `bankai-auto-arima-benchmark`
 
 ### 1. Atividade a ser cumprida
 Executar a **campanha científica definitiva** exclusivamente na tag estável congelada na Etapa 5, aplicando o protocolo pré-registrado da Etapa 3 (memória física `PSS`, repetições escalonadas, `MASE`+`MCB`+`MSIS`+`MCS`, inclusão de `R` e `statsforecast` exato/aproximado), segunda arquitetura ARM64, casos de borda, exportação 100% automatizada de `.tex`/`.pdf` e arquivamento com DOI no Zenodo.
