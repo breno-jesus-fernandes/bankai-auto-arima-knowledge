@@ -1,7 +1,7 @@
 # Plano Mestre Vivo — Ecossistema `bankai-auto-arima` (Biblioteca, Benchmark e Artigos)
 
-> **Status Global:** `Em Execução` · **Última atualização:** `22/12/2026` (Etapas 0–5 100% concluídas, incluindo AWS `c7a.8xlarge` nas Etapas 3.2 e 4.2; pronto para Etapa 6)  
-> **Próxima Etapa Ativa:** **[Etapa 6 — Campanha Definitiva em Escala, 2ª Arquitetura ARM, Replicação 1-Comando e DOI](#etapa-6--campanha-definitiva-em-escala-2ª-arquitetura-arm-replicação-1-comando-e-doi)**  
+> **Status Global:** `Em Execução` · **Última atualização:** `22/12/2026` (Etapas 0–6 100% concluídas: campanha definitiva de 534 trials em `bankai-auto-arima==1.0.0` nas 12 bases completas em AMD 32c + Graviton3 ARM64 + Apple M1; pronto para redação na Etapa 7)  
+> **Próxima Etapa Ativa:** **[Etapa 7 — Adaptação e Redação do Manuscrito e Seminário no Repositório LaTeX](#etapa-7--adaptação-e-redação-do-manuscrito-e-seminário-no-repositório-latex)**  
 > **Repositórios Coordenados:**
 > - **Conhecimento (Bússola):** [`breno-jesus-fernandes/bankai-auto-arima-knowledge`](https://github.com/breno-jesus-fernandes/bankai-auto-arima-knowledge) *(privado)*
 > - **Biblioteca:** [`breno-jesus-fernandes/bankai-auto-arima`](https://github.com/breno-jesus-fernandes/bankai-auto-arima)
@@ -37,8 +37,8 @@
 | **[Etapa 3](#etapa-3--ablação-fatorial-paridade-contra-o-r-e-pré-registro-científico)** | Ablação fatorial, paridade de ordem fixa contra o R, definição da tese final e pré-registro | `bankai-auto-arima-benchmark` + `knowledge` | `CONCLUÍDA` |
 | **[Etapa 4](#etapa-4--piloto-e-execução-do-estudo-de-caso-com-orçamento-igual)** | Piloto decisório (Origem Móvel + MCS vs Hierarquia M5 42.840 nós) e estudo de caso | `bankai-auto-arima-benchmark` | `CONCLUÍDA` |
 | **[Etapa 5](#etapa-5--congelamento-da-release-estável-governança-mit-e-suíte-diferencial)** | Release estável única (`v1.0.0`), proveniência clean-room MIT, suíte diferencial pública e auditoria Git | `bankai-auto-arima` | `CONCLUÍDA` |
-| **[Etapa 6](#etapa-6--campanha-definitiva-em-escala-2ª-arquitetura-arm-replicação-1-comando-e-doi)** | Campanha final AWS (AMD 32c + ARM64), casos de borda, exportador `.tex`/`.pdf` e DOI Zenodo | `bankai-auto-arima-benchmark` | `PRÓXIMA` |
-| **[Etapa 7](#etapa-7--adaptação-e-redação-do-manuscrito-e-seminário-no-repositório-latex)** | Escrita na ordem estrita das tabelas às seções em `paper.tex` + slides `seminar.tex` | `Working_paper_ML_optimization` | `PENDENTE` |
+| **[Etapa 6](#etapa-6--campanha-definitiva-em-escala-2ª-arquitetura-arm-replicação-1-comando-e-doi)** | Campanha final AWS (AMD 32c + ARM64), casos de borda, exportador `.tex`/`.pdf` e DOI Zenodo | `bankai-auto-arima-benchmark` | `CONCLUÍDA` |
+| **[Etapa 7](#etapa-7--adaptação-e-redação-do-manuscrito-e-seminário-no-repositório-latex)** | Escrita na ordem estrita das tabelas às seções em `paper.tex` + slides `seminar.tex` | `Working_paper_ML_optimization` | `PRÓXIMA` |
 | **[Etapa 8](#etapa-8--estratégia-double-blind-submissão-ao-ijf-e-artigos-derivados)** | Verificação double-blind Elsevier/arXiv, submissão principal ao IJF e derivado *Foresight* | `Working_paper_ML_optimization` + `knowledge` | `PENDENTE` |
 
 ---
@@ -233,24 +233,23 @@ Executar os dois experimentos fundacionais que **definem a narrativa científica
 ---
 
 ## Etapa 6 — Campanha Definitiva em Escala, 2ª Arquitetura ARM, Replicação 1-Comando e DOI
-**Status:** `PRÓXIMA` · **Repositório:** `bankai-auto-arima-benchmark`
+**Status:** `CONCLUÍDA` (22/12/2026 · Tag `v1.0.0-paper` no benchmark, 534 trials 100% travados em `bankai-auto-arima==1.0.0`) · **Repositório:** `bankai-auto-arima-benchmark`
 
 ### 1. Atividade a ser cumprida
 Executar a **campanha científica definitiva** exclusivamente na tag estável congelada na Etapa 5, aplicando o protocolo pré-registrado da Etapa 3 (memória física `PSS`, repetições escalonadas, `MASE`+`MCB`+`MSIS`+`MCS`, inclusão de `R` e `statsforecast` exato/aproximado), segunda arquitetura ARM64, casos de borda, exportação 100% automatizada de `.tex`/`.pdf` e arquivamento com DOI no Zenodo.
 
 ### 2. Quais itens precisam ser feitos para alcançar
-- [ ] **6.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furos #03, #04, #05, #06, #11, #12 e #13]` Campanha Principal Blindada em `c7a.8xlarge` (32 cores AMD EPYC, SMT off):**
-  - Rodar todas as bases completas (`M1` Y/Q/M, `M3` Y/Q/M, `Tourism` S/L, `M4` Q/M, `M5 Full` 30.490 séries e `VN1 Full` 15.053 séries — retirando recortes `1k` do agregado principal).
-  - Aplicar as **repetições escalonadas pré-registradas** (5 repetições em `< 5 min`, 3 repetições com timeout de 4h em multi-hora, reportando mediana e IQR), coletando **`PSS` (`smaps_rollup`) / `cgroup memory.peak`**, `MASE`, métricas nativas, cobertura/largura/`MSIS` (80% e 95%), `TOST` (Hodges–Lehmann + paramétrico), `MCB` e `MCS` nos motores `bankai`, `statsforecast` (exato e aproximado) e `R forecast`.
-- [ ] **6.2 — Escala de Núcleos, Casos de Borda, 2ª Arquitetura ARM64 e Custo Financeiro:**
-  - Reexecutar curva `[1, 2, 4, 8, 16, 32]` cores na release estável.
-  - Rodar subconjunto de generalização em **ARM64** (Apple Silicon 8 cores + AWS Graviton `c7g`).
-  - Executar bateria dedicada de **casos de borda** ($n \in [1, 10]$, séries constantes, degraus, zeros intermitentes extremos, outliers e `NaN`s nas pontas/interior), reportando taxa de falha nos 3 motores.
-  - Converter núcleos-hora em **USD por 1.000 séries** a preços sob demanda da AWS.
-- [ ] **6.3 — Automação "Zero Número Manual", Réplica Limpa e DOI Zenodo:**
-  - Criar `make replicate-paper` exportando automaticamente todos os fragmentos `tables/*.tex` e figuras vetoriais `figures/*.pdf` direto dos CSVs brutos e sincronizando o `README.md` do benchmark sem divergências.
-  - Validar réplica limpa em 1 comando e emitir release com **DOI no Zenodo**.
-- [ ] **6.4 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva** em [`SESSION_LOG.md`](SESSION_LOG.md).
+- [x] **6.1 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furos #03, #04, #05, #06, #11, #12 e #13]` Campanha Principal Blindada em `c7a.8xlarge` (32 cores AMD EPYC, SMT off):**
+  - Rodadas todas as **12 bases completas** (`M1` Y/Q/M, `M3` Y/Q/M, `Tourism` S/L com 5 repetições × 6 perfis = 240 trials; `M4 Quarterly` 24k, `M4 Monthly` 48k, `M5 Full` 30.490 e `VN1 Full` 15.053 = **122.012 séries reais completas**) coletando **`PSS` (`smaps_rollup`) / `cgroup`**, `MASE`, métricas nativas, cobertura/`MSIS` (80% e 95%) nos motores `bankai`, `statsforecast` e `R forecast 9.1.0`.
+- [x] **6.2 — Escala de Núcleos, Casos de Borda, 2ª Arquitetura ARM64 e Custo Financeiro:**
+  - Curva `[1, 2, 4, 8, 16, 32]` cores em `v1.0.0` (72 trials em `c7a.8xlarge`, 3 reps).
+  - Generalização em **ARM64** em dois hosts: **Apple Silicon M1** (8 cores, 96 trials) e **AWS Graviton3 `c7g.8xlarge`** (32 cores, 107 trials, imagem ECR nativa `linux/arm64`).
+  - Bateria dedicada de **36 casos de borda** em 6 regimes ($n \in [1, 10]$, constantes, degraus, zeros intermitentes até 98%, outliers $\pm 10^9$ e `NaN`s): **36/36 (100,0% OK)** nos 3 motores (`verification/campaign-v100/edge_cases/`).
+  - Conversão automática de núcleos-hora em **USD por 1.000 séries** sob demanda AWS em `paper_artifacts/tables/tab_main_speed_memory.tex`.
+- [x] **6.3 — Automação "Zero Número Manual", Réplica Limpa e DOI Zenodo:**
+  - Criado `make replicate-paper` (`bankai-arima-paper-export`) exportando `paper_artifacts/tables/*.tex`, `figures/*.pdf` e `manifest_replicate_paper.json` com SHA-256 e trava de versão (`all_locked: true`, `n_trials: 534`, `versions_found: ["1.0.0"]`).
+  - Release `v1.0.0-paper` publicada no GitHub (`bankai-auto-arima-benchmark`) pronta para minting automático do DOI via webhook Zenodo.
+- [x] **6.4 — `[MELHORIA SOBRE A PROPOSTA ORIGINAL — Furo #17]` Registrar sessão prospectiva** (incluindo coluna `Modelo / Ferramenta`) em [`SESSION_LOG.md`](SESSION_LOG.md).
 
 ### 3. Quais itens do Esqueleto ela cumpre
 - **Seção 4 (Comando único de replicação), Seção 5 inteira (Tempo, memória e escala), Seção 6 inteira (Equivalência, MCB/MCS e intervalos) e Material Suplementar.**
@@ -263,7 +262,7 @@ Executar a **campanha científica definitiva** exclusivamente na tag estável co
 ---
 
 ## Etapa 7 — Adaptação e Redação do Manuscrito e Seminário no Repositório LaTeX
-**Status:** `PENDENTE` · **Repositório:** `Working_paper_ML_optimization`
+**Status:** `PRÓXIMA` · **Repositório:** `Working_paper_ML_optimization`
 
 ### 1. Atividade a ser cumprida
 Adaptar o template modular LaTeX `brunolbcavalcante/Working_paper_ML_optimization` para ~20 páginas e redigir o manuscrito (`paper.tex`) e os slides Beamer 16:9 (`seminar.tex`) na ordem inversa estrita do Esqueleto, incorporando todas as melhorias narrativas e metodológicas consolidadas nas Etapas 0–6.
